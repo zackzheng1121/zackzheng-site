@@ -1,0 +1,951 @@
+#!/usr/bin/env node
+// 靜態產生器：content/posts/*.md → blog/*.html、index.html、archive.html、feed.xml
+// 用法：node build.mjs            （略過 draft）
+//       node build.mjs --drafts   （包含 draft，方便本機預覽）
+// 沒有任何外部相依。
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import config from './site.config.mjs';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const POSTS_DIR = path.join(ROOT, 'content', 'posts');
+const BLOG_DIR = path.join(ROOT, 'blog');
+const SHOW_DRAFTS = process.argv.includes('--drafts');
+const SITE_URL = String(config.url || '').replace(/\/+$/, '');
+const warnings = [];
+
+class BuildError extends Error {}
+
+/* ---------------------------------------------------------------- utils */
+
+const esc = (s) =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+const unesc = (s) =>
+  String(s).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const stripTags = (s) => String(s).replace(/<[^>]+>/g, '');
+
+// 雙語輸出：兩段 HTML（呼叫端負責跳脫）。相同或缺英文時只輸出一份。
+function t(zh, en) {
+  if (en == null || en === '' || en === zh) return zh;
+  return `<span class="i18n-zh" lang="zh-Hant">${zh}</span><span class="i18n-en" lang="en">${en}</span>`;
+}
+// 從 {zh, en} 物件輸出（純文字，會跳脫）
+const tt = (o) => (typeof o === 'string' ? esc(o) : t(esc(o.zh), esc(o.en)));
+
+// 「lead + 淡色 rest」雙段標題。rest 用襯線體；中文字收集起來，只向 Google Fonts 要這些字。
+const serifGlyphs = new Set();
+function hl(zh, en) {
+  for (const ch of zh.rest) serifGlyphs.add(ch);
+  const one = (o, lang) =>
+    `<span class="i18n-${lang}" lang="${lang === 'zh' ? 'zh-Hant' : 'en'}"><span class="hl-lead">${esc(o.lead)}</span>${lang === 'en' ? ' ' : ''}<span class="hl-rest">${esc(o.rest)}</span></span>`;
+  return one(zh, 'zh') + one(en, 'en');
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return t(`${y} 年 ${m} 月 ${d} 日`, `${MONTHS[m - 1]} ${d}, ${y}`);
+}
+const catLabel = (c) => t(esc(c), esc(config.categories?.[c] || c));
+const tagLabel = (c) => t(esc(c), esc(config.tags?.[c] || c));
+const postHref = (p, root) => `${root}blog/${encodeURIComponent(p.slug)}.html`;
+
+function slugify(s) {
+  return (
+    stripTags(s)
+      .toLowerCase()
+      .replace(/&[a-z]+;|&#\d+;/g, '')
+      .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+      .trim()
+      .replace(/\s+/g, '-') || 'section'
+  );
+}
+
+/* ---------------------------------------------------------- frontmatter */
+
+const unquote = (s) => (/^(["']).*\1$/.test(s) ? s.slice(1, -1) : s);
+function parseValue(v) {
+  if (v.startsWith('[') && v.endsWith(']'))
+    return v
+      .slice(1, -1)
+      .split(',')
+      .map((s) => unquote(s.trim()))
+      .filter(Boolean);
+  if (v === 'true') return true;
+  if (v === 'false') return false;
+  return unquote(v);
+}
+function parseFrontmatter(src, file) {
+  src = src.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  const m = src.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
+  if (!m) return { data: {}, body: src };
+  const data = {};
+  for (const raw of m[1].split('\n')) {
+    if (!raw.trim() || raw.trim().startsWith('#')) continue;
+    const mm = raw.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);
+    if (!mm) {
+      warnings.push(`${file}：無法解析 frontmatter 這一行「${raw}」`);
+      continue;
+    }
+    data[mm[1]] = parseValue(mm[2].trim());
+  }
+  return { data, body: src.slice(m[0].length) };
+}
+
+/* ------------------------------------------------------------- markdown */
+
+const RE = {
+  fence: /^ {0,3}(`{3,}|~{3,})\s*([^`\s]*)\s*$/,
+  heading: /^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/,
+  hr: /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/,
+  quote: /^ {0,3}>/,
+  list: /^( *)([-*+]|\d{1,9}[.)])(?:[ \t]+|$)/,
+  container: /^:::\s*([A-Za-z]+)\s*(.*)$/,
+  langEnd: /^:::\s*$/,
+  tableSep: /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/,
+};
+const CJK = /[　-ヿ㐀-䶿一-鿿豈-﫿＀-￯]/;
+const indentOf = (l) => l.match(/^ */)[0].length;
+const closesFence = (l, fence) => new RegExp(`^ {0,3}\\${fence[0]}{${fence.length},}\\s*$`).test(l);
+
+function isTableStart(lines, i) {
+  const a = lines[i], b = lines[i + 1];
+  return a.includes('|') && b != null && RE.tableSep.test(b) && b.includes('-') && (b.includes('|') || splitRow(a).length > 1);
+}
+function isBlockStart(lines, i) {
+  const l = lines[i];
+  return RE.fence.test(l) || RE.heading.test(l) || RE.hr.test(l) || RE.quote.test(l) ||
+    RE.list.test(l) || RE.container.test(l) || isTableStart(lines, i);
+}
+
+function splitRow(line) {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+  const cells = [];
+  let cur = '', inCode = false;
+  for (let k = 0; k < s.length; k++) {
+    const c = s[k];
+    if (c === '\\' && s[k + 1] === '|') { cur += '|'; k++; continue; }
+    if (c === '`') inCode = !inCode;
+    if (c === '|' && !inCode) { cells.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+// 段落換行：中文與中文之間不插空白；行尾兩個空白或反斜線 = 強制換行
+function joinLines(lines, ctx = {}) {
+  let out = '';
+  lines.forEach((raw, k) => {
+    const s = raw.trim();
+    if (k === 0) { out = s; return; }
+    const prev = lines[k - 1];
+    if (ctx.breaks || / {2,}$/.test(prev) || /\\$/.test(prev.trimEnd())) {
+      out = out.replace(/\\$/, '') + '\u0001' + s;
+      return;
+    }
+    const a = out.slice(-1), b = s[0] || '';
+    out += CJK.test(a) && CJK.test(b) ? s : '\n' + s;
+  });
+  return out;
+}
+
+function resolveSrc(src, ctx) {
+  if (/^(https?:)?\/\//i.test(src) || /^data:image\//i.test(src)) return { href: src, ok: true };
+  if (src.startsWith('/')) {
+    const ok = fs.existsSync(path.join(ROOT, decodeURI(src.split(/[?#]/)[0])));
+    return { href: ctx.root + src.slice(1), ok };
+  }
+  const ok = fs.existsSync(path.join(BLOG_DIR, decodeURI(src.split(/[?#]/)[0])));
+  return { href: ctx.feed ? `${ctx.root}blog/${src}` : src, ok };
+}
+function imageHtml(alt, src, title, ctx) {
+  const r = resolveSrc(unesc(src), ctx);
+  if (!r.ok) {
+    warnings.push(`${ctx.file}：找不到圖片 ${unesc(src)}，已用佔位取代`);
+    return `<span class="img-missing" role="img" aria-label="${alt}"><span>${t('圖片暫缺', 'Image unavailable')}</span>${alt ? `<small>${alt}</small>` : ''}</span>`;
+  }
+  return `<img src="${esc(r.href)}" alt="${alt}"${title ? ` title="${title}"` : ''} loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">`;
+}
+function linkHref(href, ctx) {
+  href = unesc(href).replace(/^<|>$/g, '');
+  if (/^\s*(javascript|vbscript|data):/i.test(href)) return { href: '#', ext: false };
+  if (href.startsWith('/') && !href.startsWith('//')) return { href: ctx.root + href.slice(1), ext: false };
+  const ext = /^https?:\/\//i.test(href) && !(SITE_URL && href.startsWith(SITE_URL));
+  return { href, ext };
+}
+
+// 文章裡允許的少量原始 HTML：<img>、<iframe>（嵌入影片）與幾個行內標籤。其餘一律跳脫。
+const RAW_HTML = /<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>|<\/?(?:img|br|kbd|sub|sup|mark|u)\b[^>]*>/gi;
+function attrs(tag) {
+  const o = {};
+  for (const m of tag.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) o[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4];
+  return o;
+}
+function rawHtml(h, ctx) {
+  const name = h.match(/^<\/?([a-z]+)/i)[1].toLowerCase();
+  if (name === 'img') {
+    const a = attrs(h);
+    if (!a.src) return '';
+    const size = ['width', 'height'].filter((k) => /^\d+$/.test(a[k] || '')).map((k) => ` ${k}="${a[k]}"`).join('');
+    return imageHtml(esc(a.alt || ''), esc(a.src), '', ctx).replace('<img ', `<img${size} `);
+  }
+  if (name === 'iframe') {
+    const a = attrs(h);
+    if (!/^https:\/\//i.test(a.src || '')) return '';
+    if (ctx.feed) return `<p><a href="${esc(a.src)}">${esc(a.title || a.src)}</a></p>`;
+    return `<span class="embed"><iframe src="${esc(a.src)}" title="${esc(a.title || 'Embedded content')}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></span>`;
+  }
+  return h.startsWith('</') ? `</${name}>` : `<${name}>`;
+}
+
+function emph(s) {
+  return s
+    .replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^\w])__(?=\S)([\s\S]*?\S)__(?!\w)/g, '$1<strong>$2</strong>')
+    .replace(/\*(?=[^\s*])([\s\S]*?[^\s*])\*/g, '<em>$1</em>')
+    .replace(/(^|[^\w])_(?=[^\s_])([\s\S]*?[^\s_])_(?!\w)/g, '$1<em>$2</em>')
+    .replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>');
+}
+
+function inline(src, ctx) {
+  const stash = [];
+  const put = (h) => `\u0000${stash.push(h) - 1}\u0000`;
+  let s = src;
+  s = s.replace(/(`+)([\s\S]*?[^`])\1(?!`)/g, (_, _t, c) =>
+    put(`<code>${esc(/^ .* $/.test(c) ? c.slice(1, -1) : c)}</code>`));
+  s = s.replace(RAW_HTML, (h) => put(rawHtml(h, ctx)));
+  s = s.replace(/\\([\\`*_{}\[\]()#+\-.!~|>])/g, (_, c) => put(esc(c)));
+  s = esc(s);
+  s = s.replace(/!\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+&quot;(.*?)&quot;)?\s*\)/g, (_, alt, href, title) =>
+    put(imageHtml(alt, href, title, ctx)));
+  s = s.replace(/\[([^\]]+)\]\(\s*(&lt;.*?&gt;|[^\s)]+)(?:\s+&quot;(.*?)&quot;)?\s*\)/g, (_, text, href, title) => {
+    const l = linkHref(href, ctx);
+    return put(`<a href="${esc(l.href)}"${title ? ` title="${title}"` : ''}${l.ext ? ' rel="noopener"' : ''}>${emph(text)}</a>`);
+  });
+  s = s.replace(/&lt;(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)&gt;/g, (_, u) => put(`<a href="${u}" rel="noopener">${u}</a>`));
+  s = s.replace(/(^|[\s(（])(https?:\/\/[^\s<\u0000]*[^\s<\u0000.,;:!?)）」。，、])/g, (_, pre, u) =>
+    pre + put(`<a href="${u}" rel="noopener">${u}</a>`));
+  s = emph(s);
+  for (let k = 0; k < 5 && s.includes('\u0000'); k++) s = s.replace(/\u0000(\d+)\u0000/g, (_, n) => stash[n]);
+  return s.replace(/\u0001/g, '<br>');
+}
+
+function codeBlock(code, lang, ctx) {
+  const cls = lang ? ` class="language-${esc(lang)}"` : '';
+  if (ctx.feed) return `<pre><code${cls}>${esc(code)}</code></pre>`;
+  return `<figure class="code-block"><figcaption class="code-head"><span class="code-lang">${esc(lang || 'text')}</span><button class="code-copy" type="button" data-copy>${t('複製', 'Copy')}</button></figcaption><pre><code${cls}>${esc(code)}</code></pre></figure>`;
+}
+
+const CALLOUTS = {
+  note: ['註記', 'Note'], tip: ['提示', 'Tip'], important: ['重要', 'Important'],
+  warning: ['注意', 'Warning'], caution: ['小心', 'Caution'],
+};
+
+function parseList(lines, i, ctx) {
+  const first = lines[i].match(RE.list);
+  const base = first[1].length;
+  const ordered = /\d/.test(first[2]);
+  const start = ordered ? parseInt(first[2], 10) : 1;
+  const items = [];
+  let cur = null, loose = false;
+  while (i < lines.length) {
+    const l = lines[i];
+    const m = l.match(RE.list);
+    if (m && m[1].length < base + 2 && !RE.hr.test(l)) {
+      if (/\d/.test(m[2]) !== ordered) break;
+      cur = { lines: [l.slice(m[0].length)], pad: m[0].length };
+      items.push(cur);
+      i++;
+      continue;
+    }
+    if (!l.trim()) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      const nm = j < lines.length && lines[j].match(RE.list);
+      const cont = j < lines.length && (indentOf(lines[j]) >= Math.min(cur.pad, base + 2) ||
+        (nm && nm[1].length < base + 2 && /\d/.test(nm[2]) === ordered));
+      if (!cont) break;
+      cur.lines.push('');
+      loose = true;
+      i++;
+      continue;
+    }
+    if (indentOf(l) >= Math.min(cur.pad, base + 2)) {
+      cur.lines.push(l.slice(Math.min(cur.pad, indentOf(l))));
+      i++;
+      continue;
+    }
+    if (!isBlockStart(lines, i)) { cur.lines.push(l.trim()); i++; continue; }
+    break;
+  }
+  const lis = items.map((it) => {
+    let task = null;
+    it.lines[0] = it.lines[0].replace(/^\[([ xX])\]\s+/, (_, c) => { task = c !== ' '; return ''; });
+    while (it.lines.length && !it.lines[it.lines.length - 1].trim()) it.lines.pop();
+    let html = renderBlocks(it.lines, ctx);
+    if (!loose) html = html.replace(/^<p>([\s\S]*?)<\/p>/, '$1');
+    return task === null
+      ? `<li>${html}</li>`
+      : `<li class="task"><input type="checkbox" disabled${task ? ' checked' : ''}> ${html}</li>`;
+  });
+  const tag = ordered ? 'ol' : 'ul';
+  const attr = ordered && start !== 1 ? ` start="${start}"` : '';
+  return { html: `<${tag}${attr}${lis.some((x) => x.startsWith('<li class="task"')) ? ' class="tasks"' : ''}>\n${lis.join('\n')}\n</${tag}>`, i };
+}
+
+function renderBlocks(lines, ctx) {
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+
+    if ((m = line.match(RE.fence))) {
+      const fence = m[1], lang = m[2] || '', ind = indentOf(line), buf = [];
+      i++;
+      while (i < lines.length && !closesFence(lines[i], fence)) {
+        buf.push(lines[i].slice(Math.min(ind, indentOf(lines[i]))));
+        i++;
+      }
+      i++;
+      out.push(codeBlock(buf.join('\n'), lang, ctx));
+      continue;
+    }
+
+    // ::: 容器：zh / en（雙語）、spoiler（摺疊）、success / info / warning / danger（HackMD 提示框）
+    if ((m = line.match(RE.container))) {
+      const kind = m[1].toLowerCase(), arg = m[2].trim();
+      const buf = [];
+      let inF = null, depth = 0;
+      i++;
+      while (i < lines.length) {
+        const l = lines[i], f = l.match(RE.fence);
+        if (inF) { if (closesFence(l, inF)) inF = null; }
+        else if (f) inF = f[1];
+        else if (RE.container.test(l)) depth++;
+        else if (RE.langEnd.test(l)) { if (depth === 0) break; depth--; }
+        buf.push(l);
+        i++;
+      }
+      i++;
+      if (kind === 'zh' || kind === 'en') {
+        const prev = ctx.lang;
+        ctx.lang = kind;
+        out.push(`<div class="i18n-${kind} lang-block" lang="${kind === 'zh' ? 'zh-Hant' : 'en'}">\n${renderBlocks(buf, ctx)}\n</div>`);
+        ctx.lang = prev;
+      } else if (kind === 'spoiler') {
+        out.push(`<details class="spoiler"><summary>${arg ? inline(arg, ctx) : t('展開', 'Show')}</summary>\n${renderBlocks(buf, ctx)}\n</details>`);
+      } else {
+        const k = { success: 'success', info: 'note', note: 'note', tip: 'tip', warning: 'warning', danger: 'caution' }[kind] || 'note';
+        out.push(`<div class="callout callout-${k}">\n${renderBlocks(buf, ctx)}\n</div>`);
+      }
+      continue;
+    }
+
+    if ((m = line.match(RE.heading))) {
+      const level = m[1].length;
+      const html = inline(m[2], ctx);
+      let id = slugify(html), n = 2;
+      const baseId = id;
+      while (ctx.ids.has(id)) id = `${baseId}-${n++}`;
+      ctx.ids.add(id);
+      if (level === 2 || level === 3) ctx.toc.push({ level, id, html: html.replace(/<\/?a\b[^>]*>/g, ''), lang: ctx.lang });
+      const anchor = ctx.feed ? '' : `<a class="anchor" href="#${id}" aria-label="${t('連結到此段', 'Link to this section').replace(/<[^>]+>/g, ' ').trim()}">#</a>`;
+      out.push(`<h${level} id="${id}">${html}${anchor}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    if (RE.hr.test(line)) { out.push('<hr>'); i++; continue; }
+
+    if (RE.quote.test(line)) {
+      const buf = [];
+      while (i < lines.length && lines[i].trim() && (RE.quote.test(lines[i]) || !isBlockStart(lines, i))) {
+        buf.push(lines[i].replace(/^ {0,3}> ?/, ''));
+        i++;
+      }
+      const cm = buf[0].match(/^\[!(note|tip|important|warning|caution)\]\s*$/i);
+      if (cm) {
+        const k = cm[1].toLowerCase();
+        out.push(`<blockquote class="callout callout-${k}"><p class="callout-title">${t(...CALLOUTS[k])}</p>\n${renderBlocks(buf.slice(1), ctx)}\n</blockquote>`);
+      } else out.push(`<blockquote>\n${renderBlocks(buf, ctx)}\n</blockquote>`);
+      continue;
+    }
+
+    if (isTableStart(lines, i)) {
+      const head = splitRow(line);
+      const aligns = splitRow(lines[i + 1]).map((c) =>
+        /^:-+:$/.test(c) ? 'center' : /-+:$/.test(c) ? 'right' : /^:-+/.test(c) ? 'left' : '');
+      const al = (k) => (aligns[k] ? ` style="text-align:${aligns[k]}"` : '');
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) { rows.push(splitRow(lines[i])); i++; }
+      const th = head.map((c, k) => `<th${al(k)}>${inline(c, ctx)}</th>`).join('');
+      const trs = rows
+        .map((r) => `<tr>${head.map((_, k) => `<td${al(k)}>${inline(r[k] ?? '', ctx)}</td>`).join('')}</tr>`)
+        .join('\n');
+      out.push(`<div class="table-wrap"><table>\n<thead><tr>${th}</tr></thead>\n<tbody>\n${trs}\n</tbody>\n</table></div>`);
+      continue;
+    }
+
+    if (RE.list.test(line)) {
+      const r = parseList(lines, i, ctx);
+      out.push(r.html);
+      i = r.i;
+      continue;
+    }
+
+    const buf = [line];
+    i++;
+    while (i < lines.length && lines[i].trim() && !isBlockStart(lines, i)) { buf.push(lines[i]); i++; }
+    const text = joinLines(buf, ctx);
+    const im = text.match(/^!\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+"(.*?)")?\s*\)$/);
+    if (im) {
+      const cap = im[3] || (/^(image|img|圖片)?\s*(\(\d+\))?$/i.test(im[1].trim()) ? '' : im[1]);
+      const img = inline(text, ctx);
+      out.push(`<figure class="figure">${img}${cap && !img.includes('img-missing') ? `<figcaption>${inline(cap, ctx)}</figcaption>` : ''}</figure>`);
+    } else out.push(`<p>${inline(text, ctx)}</p>`);
+  }
+  return out.join('\n');
+}
+
+function markdown(src, ctx) {
+  const lines = src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+  return renderBlocks(lines, ctx);
+}
+
+/* ---------------------------------------------------------------- posts */
+
+function countText(md) {
+  const plain = md.replace(/```[\s\S]*?```/g, ' ').replace(/[#>*_`~\[\]()!|-]/g, ' ');
+  const cjk = (plain.match(new RegExp(CJK.source, 'g')) || []).length;
+  const words = (plain.replace(new RegExp(CJK.source, 'g'), ' ').match(/[A-Za-z0-9][\w'.-]*/g) || []).length;
+  return { chars: cjk + words, minutes: Math.max(1, Math.round(cjk / 300 + words / 220)) };
+}
+
+function loadPosts() {
+  if (!fs.existsSync(POSTS_DIR)) return { posts: [], drafts: 0 };
+  const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md')).sort();
+  const posts = [], seen = new Map();
+  let drafts = 0;
+  for (const f of files) {
+    const { data, body } = parseFrontmatter(fs.readFileSync(path.join(POSTS_DIR, f), 'utf8'), f);
+    if (!data.title) throw new BuildError(`${f}：缺少必填欄位 title`);
+    const date = String(data.date || data.published || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date)))
+      throw new BuildError(`${f}：date 必填，格式為 YYYY-MM-DD（目前是「${date}」）`);
+    if (data.draft === true && !SHOW_DRAFTS) { drafts++; continue; }
+    const slug = String(data.slug || f.replace(/\.md$/, ''))
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/[^\p{L}\p{N}._-]/gu, '');
+    if (!slug) throw new BuildError(`${f}：slug 無效`);
+    if (seen.has(slug)) throw new BuildError(`${f}：網址 ${slug} 與 ${seen.get(slug)} 重複`);
+    seen.set(slug, f);
+    const tags = Array.isArray(data.tags)
+      ? data.tags.map(String)
+      : data.tags ? String(data.tags).split(',').map((s) => s.trim()).filter(Boolean) : [];
+    const zhSrc = body.replace(/^:::\s*en\s*$[\s\S]*?^:::\s*$/gm, '');
+    const enSrc = body.replace(/^:::\s*zh\s*$[\s\S]*?^:::\s*$/gm, '');
+    posts.push({
+      file: f,
+      slug,
+      title: String(data.title),
+      titleEn: data.titleEn ? String(data.titleEn) : '',
+      date,
+      category: data.category ? String(data.category) : '',
+      tags,
+      summary: String(data.summary || data.description || ''),
+      cover: data.cover || data.image ? String(data.cover || data.image) : '',
+      summaryEn: data.summaryEn ? String(data.summaryEn) : '',
+      lang: data.lang === 'en' ? 'en' : 'zh',
+      draft: data.draft === true,
+      breaks: data.breaks === true,
+      bilingual: /^:::\s*(zh|en)\s*$/m.test(body),
+      body,
+      statsZh: countText(zhSrc),
+      statsEn: countText(enSrc),
+    });
+  }
+  posts.sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file));
+  return { posts, drafts };
+}
+
+/* ------------------------------------------------------------ templates */
+
+const HEAD_SCRIPT = `(function(){var d=document.documentElement,l,t;try{l=localStorage.getItem('lang');t=localStorage.getItem('theme')}catch(e){}if(l!=='zh'&&l!=='en'){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();l=n.indexOf('zh')===0?'zh':'en'}d.setAttribute('data-lang',l);d.lang=l==='zh'?'zh-Hant-TW':'en';if(t==='light'||t==='dark')d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',t==='light'||t==='dark'?t:'system')})();`;
+
+const ICONS = {
+  system: '<svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  light: '<svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark: '<svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  arrow: '<svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+};
+
+function page({ root, active, title, titleEn, description, canonical, body }) {
+  const zhTitle = title ? `${title} · ${config.name}` : config.name;
+  const enTitle = titleEn || title ? `${titleEn || title} · ${config.name}` : config.name;
+  const nav = [
+    ['home', 'index.html', '首頁', 'Home'],
+    ['blog', 'blog/index.html', '文章', 'Blog'],
+    ['archive', 'archive.html', '彙整', 'Archive'],
+    ['about', 'index.html#about', '關於', 'About'],
+    ['achievements', 'index.html#achievements', '成就', 'Record'],
+  ]
+    .map(([k, href, zh, en]) =>
+      `<a href="${root}${href}"${k === active ? ' aria-current="page"' : ''}>${t(zh, en)}</a>`)
+    .join('');
+  const extra = config.links
+    .map((l) => `<li><a href="${esc(l.href)}" rel="noopener">${tt(l.label)}</a></li>`)
+    .join('');
+  return `<!doctype html>
+<html lang="zh-Hant-TW" data-lang="zh" data-title-zh="${esc(zhTitle)}" data-title-en="${esc(enTitle)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(zhTitle)}</title>
+<meta name="description" content="${esc(description || config.description.zh)}">
+<meta name="author" content="${esc(config.author)}">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="${esc(zhTitle)}">
+<meta property="og:description" content="${esc(description || config.description.zh)}">
+${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<link rel="alternate" type="application/rss+xml" title="${esc(config.name)}" href="${root}feed.xml">
+<link rel="icon" href="${root}assets/favicon.svg" type="image/svg+xml">
+<script>${HEAD_SCRIPT}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="@@SERIF_TC@@">
+<link rel="stylesheet" href="${root}assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">${t('跳到內容', 'Skip to content')}</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="wordmark" href="${root}index.html" aria-label="${esc(config.name)}">Zack<span>Zheng</span></a>
+    <nav class="nav-links" aria-label="Main">${nav}</nav>
+    <div class="nav-tools">
+      <button class="lang-toggle" type="button" data-lang-toggle aria-label="切換語言 / Switch language"><span data-v="zh">中</span><span data-v="en">EN</span></button>
+      <button class="icon-btn" type="button" data-theme-cycle aria-label="切換主題 / Switch theme">${ICONS.system}${ICONS.light}${ICONS.dark}</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="wordmark" href="${root}index.html">Zack<span>Zheng</span></a>
+      <p>${t('寫下來。才算真的懂了。', 'Written down. Then understood.')}</p>
+    </div>
+    <div>
+      <p class="footer-h">${t('網站', 'Site')}</p>
+      <ul>
+        <li><a href="${root}index.html">${t('首頁', 'Home')}</a></li>
+        <li><a href="${root}blog/index.html">${t('文章', 'Blog')}</a></li>
+        <li><a href="${root}archive.html">${t('彙整', 'Archive')}</a></li>
+        <li><a href="${root}feed.xml">RSS</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-h">${t('其他地方', 'Elsewhere')}</p>
+      <ul>
+        <li><a href="${esc(config.github)}" rel="noopener">GitHub</a></li>
+        ${extra}
+      </ul>
+    </div>
+    <div>
+      <p class="footer-h">${t('主題', 'Theme')}</p>
+      <div class="theme-switch" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-theme-set="system" aria-checked="true">${ICONS.system}<span>${t('系統', 'System')}</span></button>
+        <button type="button" role="radio" data-theme-set="light" aria-checked="false">${ICONS.light}<span>${t('淺色', 'Light')}</span></button>
+        <button type="button" role="radio" data-theme-set="dark" aria-checked="false">${ICONS.dark}<span>${t('深色', 'Dark')}</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <span>© ${new Date().getFullYear()} ${esc(config.name)}</span>
+    <span>${t('以純 HTML、CSS 與一點 JavaScript 建成。', 'Built with plain HTML, CSS, and a little JavaScript.')}</span>
+  </div>
+</footer>
+<script src="${root}assets/js/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function section({ id, num, en, zh, heading, body }) {
+  return `<section class="section" id="${id}" aria-labelledby="${id}-title">
+  <div class="wrap section-grid">
+    <div class="section-label">
+      <p class="annot"><span class="annot-num">${num}</span> / ${esc(en)}</p>
+      <p class="annot-sub">${esc(zh)}</p>
+    </div>
+    <div class="section-body">
+      <h2 class="h2" id="${id}-title">${heading}</h2>
+      ${body}
+    </div>
+  </div>
+</section>`;
+}
+
+function postMeta(p, root, { readTime = true } = {}) {
+  const parts = [];
+  if (p.category) parts.push(`<a class="meta-cat" href="${root}blog/index.html?category=${encodeURIComponent(p.category)}">${catLabel(p.category)}</a>`);
+  parts.push(`<time datetime="${p.date}">${fmtDate(p.date)}</time>`);
+  if (readTime) parts.push(`<span>${t(`${p.statsZh.chars.toLocaleString('en-US')} 字 · ${p.statsZh.minutes} 分鐘`, `${p.statsEn.minutes} min read`)}</span>`);
+  return parts.join('<span class="dot" aria-hidden="true">·</span>');
+}
+
+function tagList(p, root) {
+  if (!p.tags.length) return '';
+  return `<ul class="tags" aria-label="Tags">${p.tags
+    .map((tg) => `<li><a href="${root}archive.html?tag=${encodeURIComponent(tg)}">#${tagLabel(tg)}</a></li>`)
+    .join('')}</ul>`;
+}
+
+// Anthropic 新聞列表式的文章列
+function postRow(p, root, { showSummary = true } = {}) {
+  return `<li class="post-row" data-item data-category="${esc(p.category)}" data-tags="${esc(p.tags.join('|'))}">
+  <div class="row-date"><time datetime="${p.date}">${fmtDate(p.date)}</time></div>
+  <div class="row-main">
+    <h3 class="row-title"><a class="row-link" href="${postHref(p, root)}">${t(esc(p.title), esc(p.titleEn))}</a>${p.draft ? ` <span class="pill-draft">${t('草稿', 'Draft')}</span>` : ''}</h3>
+    ${showSummary && (p.summary || p.summaryEn) ? `<p class="row-summary">${t(esc(p.summary || p.summaryEn), esc(p.summaryEn || p.summary))}</p>` : ''}
+    ${tagList(p, root)}
+  </div>
+  <div class="row-cat">${p.category ? catLabel(p.category) : ''}</div>
+</li>`;
+}
+
+function filterBar(items, key, labelFn, counts) {
+  const all = `<button type="button" class="chip" data-filter-key="all" aria-pressed="true">${t('全部', 'All')}<span class="chip-n">${counts.__all}</span></button>`;
+  return all + items
+    .map((c) => `<button type="button" class="chip" data-filter-key="${key}" data-filter-value="${esc(c)}" aria-pressed="false"><span>${key === 'tag' ? '#' : ''}${labelFn(c)}</span><span class="chip-n">${counts[c]}</span></button>`)
+    .join('');
+}
+
+const countBy = (posts, fn) => {
+  const m = { __all: posts.length };
+  for (const p of posts) for (const v of [].concat(fn(p)).filter(Boolean)) m[v] = (m[v] || 0) + 1;
+  return m;
+};
+const sortedKeys = (m) => Object.keys(m).filter((k) => k !== '__all').sort((a, b) => m[b] - m[a] || a.localeCompare(b));
+
+const emptyState = `<p class="empty" data-empty hidden>${t('這裡還沒有文章。', 'Nothing here yet.')}</p>`;
+
+/* ---------------------------------------------------------------- pages */
+
+function buildHome(posts) {
+  const root = '';
+  const h = config.home;
+  const cats = new Set(posts.map((p) => p.category).filter(Boolean));
+  const latest = posts.slice(0, config.homePostCount);
+
+  const hero = `<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">${tt(h.eyebrow)}</p>
+    <h1 class="display">${hl(h.title.zh, h.title.en)}</h1>
+    <p class="lede">${tt(h.lede)}</p>
+    <div class="actions">
+      <a class="pill pill-dark" href="blog/index.html">${t('閱讀文章', 'Read the blog')}${ICONS.arrow}</a>
+      <a class="pill pill-light" href="#about">${t('關於我', 'About me')}</a>
+    </div>
+    <dl class="hero-meta">
+      <div><dt>${t('文章', 'Posts')}</dt><dd>${posts.length}</dd></div>
+      <div><dt>${t('分類', 'Categories')}</dt><dd>${cats.size}</dd></div>
+      <div><dt>${t('起始', 'Since')}</dt><dd>${config.since}</dd></div>
+      ${latest[0] ? `<div class="hero-latest"><dt>${t('最新', 'Latest')}</dt><dd><a href="${postHref(latest[0], root)}">${t(esc(latest[0].title), esc(latest[0].titleEn))}</a></dd></div>` : ''}
+    </dl>
+  </div>
+</section>`;
+
+  const about = section({
+    id: 'about', num: '01', en: 'About', zh: '關於我',
+    heading: hl({ lead: '關於我。', rest: '簡短就好。' }, { lead: 'About me.', rest: 'Briefly.' }),
+    body: `<div class="about">
+      <div class="about-text">${h.about.map((p) => `<p>${tt(p)}</p>`).join('')}</div>
+      <dl class="facts">
+        ${h.facts.map((f) => `<div><dt>${tt(f.k)}</dt><dd>${tt(f.v)}</dd></div>`).join('\n        ')}
+        <div><dt>GitHub</dt><dd><a href="${esc(config.github)}" rel="noopener">${esc(config.githubHandle)}</a></dd></div>
+      </dl>
+    </div>`,
+  });
+
+  const work = section({
+    id: 'work', num: '02', en: 'Interests', zh: '我在做的事',
+    heading: hl({ lead: '我在做的事。', rest: '多半是拆東西。' }, { lead: 'What I do.', rest: 'Mostly taking things apart.' }),
+    body: `<ul class="cards">${h.interests
+      .map((it, k) => `<li class="card"><span class="card-num">${String(k + 1).padStart(2, '0')}</span><h3>${tt(it.title)}</h3><p>${tt(it.body)}</p></li>`)
+      .join('')}</ul>`,
+  });
+
+  const A = h.achievements;
+  const has = (o) => o && (typeof o === 'string' ? o : o.zh || o.en);
+  const row = ({ href, main, sub, side }) => {
+    const inner = `<span class="rl-main">${main}</span>${sub ? `<span class="rl-sub">${sub}</span>` : ''}<span class="rl-side">${side || ''}</span>${href ? ICONS.arrow : '<span></span>'}`;
+    return `<li>${href ? `<a href="${esc(href)}" rel="noopener">${inner}</a>` : `<div>${inner}</div>`}</li>`;
+  };
+  const group = (zh, en, n, note, rows, foot = '') => rows.length
+    ? `<div class="ach-group">
+        <h3 class="ach-h">${t(zh, en)}<span class="ach-n">${n}</span></h3>
+        ${has(note) ? `<p class="ach-note">${tt(note)}</p>` : ''}
+        <ul class="record-list">${rows.join('')}</ul>${foot}
+      </div>`
+    : '';
+  const gh = (repo) => `https://github.com/${repo}/pulls?q=is%3Apr+author%3A${encodeURIComponent(config.githubHandle)}`;
+  const prTotal = (A?.opensource?.projects || []).reduce((n, p) => n + (p.merged || 0), 0);
+  const achievements = A ? section({
+    id: 'achievements', num: '03', en: 'Track record', zh: '成就',
+    heading: hl({ lead: '做過的事。', rest: '不多，但都是真的。' }, { lead: 'Track record.', rest: 'Not much. All real.' }),
+    body: `<div class="ach">
+      ${group('比賽', 'Competitions', A.competitions.length, null, A.competitions.map((c) => row({
+        main: tt(c.title), sub: has(c.detail) ? tt(c.detail) : '',
+        side: `<strong>${tt(c.result)}</strong>${c.year ? `<span class="rl-year">${esc(c.year)}</span>` : ''}`,
+      })))}
+      ${group('證照', 'Certifications', A.certifications.length, null, A.certifications.map((c) => row({
+        main: tt(c.title), side: tt(c.issuer),
+      })))}
+      ${group('CTF', 'CTF', A.ctf.events.length, A.ctf.note, [
+        ...A.ctf.events.map((e) => row({
+          href: e.url, main: esc(e.title),
+          sub: `${esc(e.team)}${has(e.teamNote) ? `<em>${tt(e.teamNote)}</em>` : ''}`,
+          side: `<strong>${tt(e.result)}</strong>`,
+        })),
+        ...A.ctf.teams.map((tm) => row({ href: tm.url, main: esc(tm.name), sub: tt(tm.note), side: t('隊伍', 'Team') })),
+      ], `<p class="more"><a class="text-link" href="${esc(A.ctf.profile)}" rel="noopener">${t('CTFtime 個人頁', 'CTFtime profile')}${ICONS.arrow}</a></p>`)}
+      ${group('開源貢獻', 'Open source', prTotal, A.opensource.note, A.opensource.projects.map((p) => row({
+        href: gh(p.repo), main: `<span class="mono">${esc(p.repo)}</span>`, sub: tt(p.what),
+        side: t(`${p.merged} 個 PR 已合併`, `${p.merged} merged PR${p.merged > 1 ? 's' : ''}`),
+      })), `<p class="more"><a class="text-link" href="https://github.com/pulls?q=is%3Apr+author%3A${encodeURIComponent(config.githubHandle)}+is%3Amerged" rel="noopener">${t('在 GitHub 上看全部', 'See all on GitHub')}${ICONS.arrow}</a></p>`)}
+    </div>`,
+  }) : '';
+
+  const writing = section({
+    id: 'writing', num: '04', en: 'Writing', zh: '最新文章',
+    heading: hl({ lead: '最新文章。', rest: '失敗的也算。' }, { lead: 'Latest writing.', rest: 'Failures included.' }),
+    body: latest.length
+      ? `<ol class="post-list">${latest.map((p) => postRow(p, root)).join('\n')}</ol>
+      <p class="more"><a class="text-link" href="blog/index.html">${t('所有文章', 'All posts')}${ICONS.arrow}</a></p>`
+      : `<p class="empty">${t('第一篇文章還在寫。', 'The first post is still being written.')}</p>`,
+  });
+
+  const contactRows = [
+    ['GitHub', config.github, config.githubHandle],
+    config.email ? ['Email', `mailto:${config.email}`, config.email] : null,
+    ['RSS', 'feed.xml', 'feed.xml'],
+    ...config.links.map((l) => [l.label, l.href, l.href.replace(/^https?:\/\//, '')]),
+  ].filter(Boolean);
+  const contact = section({
+    id: 'contact', num: '05', en: 'Contact', zh: '聯絡',
+    heading: hl({ lead: '聯絡。', rest: '慢慢回，但會回。' }, { lead: 'Contact.', rest: 'Slow to reply. But I do.' }),
+    body: `<p class="section-lede">${tt(h.contact)}</p>
+      <ul class="link-list">${contactRows
+        .map(([label, href, shown]) => `<li><a href="${esc(href)}"${/^https?:/.test(href) ? ' rel="noopener"' : ''}><span class="ll-label">${tt(label)}</span><span class="ll-value">${esc(shown)}</span>${ICONS.arrow}</a></li>`)
+        .join('')}</ul>`,
+  });
+
+  return page({
+    root, active: 'home', title: '', description: config.description.zh,
+    canonical: SITE_URL ? `${SITE_URL}/` : '',
+    body: [hero, about, work, achievements, writing, contact].join('\n'),
+  });
+}
+
+function pageHead({ num, en, zh, heading, lede }) {
+  return `<section class="page-head">
+  <div class="wrap">
+    <p class="annot"><span class="annot-num">${num}</span> / ${esc(en)} <span class="annot-sub-inline">${esc(zh)}</span></p>
+    <h1 class="display display-sm">${heading}</h1>
+    ${lede ? `<p class="lede">${lede}</p>` : ''}
+  </div>
+</section>`;
+}
+
+function buildBlogIndex(posts) {
+  const root = '../';
+  const counts = countBy(posts, (p) => p.category);
+  const cats = sortedKeys(counts);
+  const body = `${pageHead({
+    num: 'B', en: 'Blog', zh: '文章',
+    heading: hl({ lead: '文章。', rest: '解題、拆解與製作。' }, { lead: 'Writing.', rest: 'Solving, taking apart, building.' }),
+    lede: t(`共 ${posts.length} 篇。依分類篩選，或到<a href="../archive.html">彙整</a>依年份與標籤查看。`,
+      `${posts.length} posts. Filter by category, or browse by year and tag in the <a href="../archive.html">archive</a>.`),
+  })}
+<section class="list-section" data-filter>
+  <div class="wrap">
+    ${cats.length ? `<div class="filters" role="group" aria-label="${esc('分類 Category')}"><span class="filters-label">${t('分類', 'Category')}</span>${filterBar(cats, 'category', catLabel, counts)}</div>` : ''}
+    <ol class="post-list">${posts.map((p) => postRow(p, root)).join('\n')}</ol>
+    ${posts.length ? emptyState : `<p class="empty">${t('這裡還沒有文章。', 'Nothing here yet.')}</p>`}
+  </div>
+</section>`;
+  return page({
+    root, active: 'blog', title: '文章', titleEn: 'Blog',
+    description: config.description.zh, canonical: SITE_URL ? `${SITE_URL}/blog/` : '', body,
+  });
+}
+
+function buildArchive(posts) {
+  const root = '';
+  const catCounts = countBy(posts, (p) => p.category);
+  const tagCounts = countBy(posts, (p) => p.tags);
+  const years = [...new Set(posts.map((p) => p.date.slice(0, 4)))];
+  const body = `${pageHead({
+    num: 'A', en: 'Archive', zh: '彙整',
+    heading: hl({ lead: '彙整。', rest: '依時間排好。' }, { lead: 'Archive.', rest: 'In order.' }),
+    lede: t(`${posts.length} 篇文章 · ${sortedKeys(catCounts).length} 個分類 · ${sortedKeys(tagCounts).length} 個標籤。`,
+      `${posts.length} posts · ${sortedKeys(catCounts).length} categories · ${sortedKeys(tagCounts).length} tags.`),
+  })}
+<section class="list-section" data-filter>
+  <div class="wrap">
+    <div class="filters" role="group" aria-label="Category"><span class="filters-label">${t('分類', 'Category')}</span>${filterBar(sortedKeys(catCounts), 'category', catLabel, catCounts)}</div>
+    ${sortedKeys(tagCounts).length ? `<div class="filters filters-tags" role="group" aria-label="Tag"><span class="filters-label">${t('標籤', 'Tag')}</span>${sortedKeys(tagCounts)
+      .map((c) => `<button type="button" class="chip" data-filter-key="tag" data-filter-value="${esc(c)}" aria-pressed="false"><span>#${tagLabel(c)}</span><span class="chip-n">${tagCounts[c]}</span></button>`)
+      .join('')}</div>` : ''}
+    ${years
+      .map((y) => {
+        const ps = posts.filter((p) => p.date.startsWith(y));
+        return `<section class="year-group" data-group>
+      <h2 class="year"><span>${y}</span><span class="year-n">${t(`${ps.length} 篇`, `${ps.length} ${ps.length === 1 ? 'post' : 'posts'}`)}</span></h2>
+      <ol class="post-list post-list-compact">${ps.map((p) => postRow(p, root, { showSummary: false })).join('\n')}</ol>
+    </section>`;
+      })
+      .join('\n')}
+    ${posts.length ? emptyState : `<p class="empty">${t('這裡還沒有文章。', 'Nothing here yet.')}</p>`}
+  </div>
+</section>`;
+  return page({
+    root, active: 'archive', title: '彙整', titleEn: 'Archive',
+    description: config.description.zh, canonical: SITE_URL ? `${SITE_URL}/archive.html` : '', body,
+  });
+}
+
+function buildPost(p, prev, next) {
+  const root = '../';
+  const ctx = { root, file: p.file, ids: new Set(), toc: [], lang: null, feed: false, breaks: p.breaks };
+  const html = markdown(p.body, ctx);
+  const toc = ctx.toc.length >= 2
+    ? `<nav class="toc" aria-label="${esc('目錄 Contents')}"><p class="toc-h">${t('目錄', 'Contents')}</p><ol>${ctx.toc
+      .map((h) => `<li class="toc-l${h.level}${h.lang ? ` i18n-${h.lang}` : ''}"><a href="#${h.id}">${h.html}</a></li>`)
+      .join('')}</ol></nav>`
+    : '';
+  let note = '';
+  if (!p.bilingual) {
+    note = p.lang === 'zh'
+      ? `<p class="lang-note i18n-en" lang="en">This post is written in Traditional Chinese.</p>`
+      : `<p class="lang-note i18n-zh" lang="zh-Hant">本文以英文撰寫。</p>`;
+  }
+  const navLink = (q, dir) => q
+    ? `<a class="post-nav-${dir}" href="${encodeURIComponent(q.slug)}.html"><span class="post-nav-k">${dir === 'prev' ? t('較新', 'Newer') : t('較舊', 'Older')}</span><span class="post-nav-t">${t(esc(q.title), esc(q.titleEn))}</span></a>`
+    : '<span></span>';
+  const summary = p.summary || p.summaryEn;
+  const body = `<article class="post">
+  <header class="post-head wrap">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> ${t('所有文章', 'All posts')}</a>
+    <p class="post-meta">${postMeta(p, root)}</p>
+    <h1 class="display display-post">${t(esc(p.title), esc(p.titleEn))}</h1>
+    ${summary ? `<p class="lede">${t(esc(p.summary || p.summaryEn), esc(p.summaryEn || p.summary))}</p>` : ''}
+    ${tagList(p, root)}
+    ${p.cover ? `<figure class="post-cover">${imageHtml('', esc(p.cover), '', ctx)}</figure>` : ''}
+  </header>
+  <div class="wrap post-grid${toc ? '' : ' no-toc'}">
+    ${toc ? `<aside class="post-aside">${toc}</aside>` : ''}
+    <div class="prose" lang="${p.bilingual ? '' : p.lang === 'zh' ? 'zh-Hant' : 'en'}">
+      ${note}
+${html}
+    </div>
+  </div>
+  <nav class="wrap post-nav" aria-label="${esc('更多文章 More posts')}">${navLink(prev, 'prev')}${navLink(next, 'next')}</nav>
+</article>`;
+  return page({
+    root, active: 'blog', title: p.title, titleEn: p.titleEn,
+    description: p.summary || p.summaryEn || config.description.zh,
+    canonical: SITE_URL ? `${SITE_URL}/blog/${encodeURIComponent(p.slug)}.html` : '',
+    body,
+  });
+}
+
+function buildFeed(posts) {
+  const base = SITE_URL || '';
+  const cdata = (s) => `<![CDATA[${String(s).replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
+  const rfc = (d) => new Date(`${d}T00:00:00+08:00`).toUTCString();
+  const items = posts
+    .filter((p) => !p.draft)
+    .slice(0, config.feedPostCount)
+    .map((p) => {
+      const ctx = { root: `${base}/`, file: p.file, ids: new Set(), toc: [], lang: null, feed: true, breaks: p.breaks };
+      const link = `${base}/blog/${encodeURIComponent(p.slug)}.html`;
+      return `    <item>
+      <title>${esc(p.titleEn && p.titleEn !== p.title ? `${p.title} / ${p.titleEn}` : p.title)}</title>
+      <link>${esc(link)}</link>
+      <guid isPermaLink="true">${esc(link)}</guid>
+      <pubDate>${rfc(p.date)}</pubDate>
+${p.category ? `      <category>${esc(p.category)}</category>\n` : ''}${p.tags.map((tg) => `      <category>${esc(tg)}</category>\n`).join('')}      <description>${esc(p.summary || p.summaryEn || '')}</description>
+      <content:encoded>${cdata(markdown(p.body, ctx))}</content:encoded>
+    </item>`;
+    })
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>${esc(config.name)}</title>
+    <link>${esc(base)}/</link>
+    <description>${esc(config.description.zh)} ${esc(config.description.en)}</description>
+    <language>zh-TW</language>
+    <lastBuildDate>${posts[0] ? rfc(posts[0].date) : new Date().toUTCString()}</lastBuildDate>
+    <atom:link href="${esc(base)}/feed.xml" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>
+`;
+}
+
+/* ----------------------------------------------------------------- main */
+
+function write(rel, content) {
+  const file = path.join(ROOT, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+  return rel;
+}
+
+function main() {
+  const t0 = Date.now();
+  const { posts, drafts } = loadPosts();
+  // blog/ 全部由產生器輸出，每次重建，避免改名或刪文後留下舊檔。
+  fs.rmSync(BLOG_DIR, { recursive: true, force: true });
+  fs.mkdirSync(BLOG_DIR, { recursive: true });
+  const pages = [
+    ['index.html', buildHome(posts)],
+    ['archive.html', buildArchive(posts)],
+    ['blog/index.html', buildBlogIndex(posts)],
+    ...posts.map((p, k) => [`blog/${p.slug}.html`, buildPost(p, posts[k - 1], posts[k + 1])]),
+  ];
+  const glyphs = [...serifGlyphs].filter((c) => CJK.test(c)).sort().join('');
+  const serifUrl = `https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&display=swap&text=${encodeURIComponent(glyphs)}`;
+  const out = pages.map(([rel, html]) => write(rel, html.replace('@@SERIF_TC@@', esc(serifUrl))));
+  out.push(write('feed.xml', buildFeed(posts)));
+  for (const w of warnings) console.warn(`  ! ${w}`);
+  console.log(`✓ ${out.length} 個檔案，${posts.length} 篇文章${drafts ? `（略過 ${drafts} 篇草稿，加 --drafts 可預覽）` : ''}，${Date.now() - t0} ms`);
+  for (const f of out) console.log(`  ${f}`);
+}
+
+try {
+  main();
+} catch (e) {
+  if (e instanceof BuildError) {
+    console.error(`✗ 建置失敗：${e.message}`);
+    process.exit(1);
+  }
+  throw e;
+}

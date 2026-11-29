@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-lang="zh" data-title-zh="一天一CTF · Zack Zheng" data-title-en="One CTF a Day · Zack Zheng">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一天一CTF · Zack Zheng</title>
+<meta name="description" content="一天一個CTF，持續努力!">
+<meta name="author" content="Zack Zheng">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="一天一CTF · Zack Zheng">
+<meta property="og:description" content="一天一個CTF，持續努力!">
+<link rel="canonical" href="https://zackzheng.example.com/blog/2025-12-29-1day1ctf.html">
+<link rel="alternate" type="application/rss+xml" title="Zack Zheng" href="../feed.xml">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script>(function(){var d=document.documentElement,l,t;try{l=localStorage.getItem('lang');t=localStorage.getItem('theme')}catch(e){}if(l!=='zh'&&l!=='en'){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();l=n.indexOf('zh')===0?'zh':'en'}d.setAttribute('data-lang',l);d.lang=l==='zh'?'zh-Hant-TW':'en';if(t==='light'||t==='dark')d.setAttribute('data-theme',t);d.setAttribute('data-theme-pref',t==='light'||t==='dark'?t:'system')})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&amp;display=swap&amp;text=%E3%80%81%E3%80%82%E4%B8%8D%E4%B9%9F%E4%BD%86%E4%BD%9C%E4%BE%9D%E5%8D%8A%E5%9B%9E%E5%A4%9A%E5%A4%B1%E5%A5%BD%E5%B0%B1%E6%85%A2%E6%8B%86%E6%8E%92%E6%95%97%E6%98%AF%E6%99%82%E6%9C%83%E6%9D%B1%E7%9A%84%E7%9C%9F%E7%9F%AD%E7%AE%97%E7%B0%A1%E7%B4%80%E8%88%87%E8%A3%BD%E8%A5%BF%E8%A7%A3%E9%83%BD%E9%8C%84%E9%96%93%E9%A1%8C%EF%BC%8C">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main"><span class="i18n-zh" lang="zh-Hant">跳到內容</span><span class="i18n-en" lang="en">Skip to content</span></a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="wordmark" href="../index.html" aria-label="Zack Zheng">Zack<span>Zheng</span></a>
+    <nav class="nav-links" aria-label="Main"><a href="../index.html"><span class="i18n-zh" lang="zh-Hant">首頁</span><span class="i18n-en" lang="en">Home</span></a><a href="../blog/index.html" aria-current="page"><span class="i18n-zh" lang="zh-Hant">文章</span><span class="i18n-en" lang="en">Blog</span></a><a href="../archive.html"><span class="i18n-zh" lang="zh-Hant">彙整</span><span class="i18n-en" lang="en">Archive</span></a><a href="../index.html#about"><span class="i18n-zh" lang="zh-Hant">關於</span><span class="i18n-en" lang="en">About</span></a><a href="../index.html#achievements"><span class="i18n-zh" lang="zh-Hant">成就</span><span class="i18n-en" lang="en">Record</span></a></nav>
+    <div class="nav-tools">
+      <button class="lang-toggle" type="button" data-lang-toggle aria-label="切換語言 / Switch language"><span data-v="zh">中</span><span data-v="en">EN</span></button>
+      <button class="icon-btn" type="button" data-theme-cycle aria-label="切換主題 / Switch theme"><svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<article class="post">
+  <header class="post-head wrap">
+    <a class="back" href="index.html"><span aria-hidden="true">←</span> <span class="i18n-zh" lang="zh-Hant">所有文章</span><span class="i18n-en" lang="en">All posts</span></a>
+    <p class="post-meta"><a class="meta-cat" href="../blog/index.html?category=%E7%B6%B2%E8%B7%AF%E5%AE%89%E5%85%A8"><span class="i18n-zh" lang="zh-Hant">網路安全</span><span class="i18n-en" lang="en">Security</span></a><span class="dot" aria-hidden="true">·</span><time datetime="2025-12-29"><span class="i18n-zh" lang="zh-Hant">2025 年 12 月 29 日</span><span class="i18n-en" lang="en">Dec 29, 2025</span></time><span class="dot" aria-hidden="true">·</span><span><span class="i18n-zh" lang="zh-Hant">5,188 字 · 21 分鐘</span><span class="i18n-en" lang="en">21 min read</span></span></p>
+    <h1 class="display display-post"><span class="i18n-zh" lang="zh-Hant">一天一CTF</span><span class="i18n-en" lang="en">One CTF a Day</span></h1>
+    <p class="lede"><span class="i18n-zh" lang="zh-Hant">一天一個CTF，持續努力!</span><span class="i18n-en" lang="en">One CTF a day. Keep going.</span></p>
+    <ul class="tags" aria-label="Tags"><li><a href="../archive.html?tag=CTF">#CTF</a></li><li><a href="../archive.html?tag=%E8%B3%87%E5%AE%89">#<span class="i18n-zh" lang="zh-Hant">資安</span><span class="i18n-en" lang="en">Infosec</span></a></li></ul>
+    
+  </header>
+  <div class="wrap post-grid">
+    <aside class="post-aside"><nav class="toc" aria-label="目錄 Contents"><p class="toc-h"><span class="i18n-zh" lang="zh-Hant">目錄</span><span class="i18n-en" lang="en">Contents</span></p><ol><li class="toc-l2"><a href="#day1-2025113-picoctf-flag-in-flame">Day1 2025/11/3-picoCTF Flag in Flame</a></li><li class="toc-l2"><a href="#day2-2025114-picoctf-inspect-html">Day2 2025/11/4-picoCTF Inspect HTML</a></li><li class="toc-l2"><a href="#day3-2025115-picoctf-disko-1">Day3 2025/11/5-picoCTF DISKO 1</a></li><li class="toc-l2"><a href="#day4-2025116-picoctf-log-hunt">Day4 2025/11/6-picoCTF Log Hunt</a></li><li class="toc-l2"><a href="#day4-2025116-picoctf-vigenere">Day4 2025/11/6-picoCTF Vigenere</a></li><li class="toc-l2"><a href="#day4-2025116-picoctf-vigenere-2">Day4 2025/11/6-picoCTF Vigenere</a></li><li class="toc-l2"><a href="#day5-2025117-picoctf-morse-code">Day5 2025/11/7-picoCTF morse-code</a></li><li class="toc-l2"><a href="#day6-2025118-picoctf-caesar">Day6 2025/11/8-picoCTF caesar</a></li><li class="toc-l2"><a href="#day7-2025119-picoctf-rotation">Day7 2025/11/9-picoCTF rotation</a></li><li class="toc-l2"><a href="#day8day9補-2025111020251111-picoctf-ssti1">Day8(Day9補) 2025/11/10(2025/11/11)-picoCTF SSTI1</a></li><li class="toc-l2"><a href="#day-9-20251111-picoctf-ph4nt0m-1ntrud3r">Day 9 2025/11/11-picoCTF Ph4nt0m 1ntrud3r</a></li><li class="toc-l2"><a href="#day10打贏復活賽2025123-picoctf-repetitions">Day10(打贏復活賽)2025/12/3-picoCTF repetitions</a></li><li class="toc-l2"><a href="#day-11-20251218-picoctf-scan-surprise-掃描驚喜">Day 11 2025/12/18 picoCTF Scan Surprise  掃描驚喜</a></li><li class="toc-l2"><a href="#day-12-20251219-picoctf-information-資訊">Day 12 2025/12/19 picoCTF information  資訊</a></li><li class="toc-l2"><a href="#day-12-20251219-picoctf-corrupted-file-檔案損壞">Day 12 2025/12/19 picoCTF Corrupted file  檔案損壞</a></li><li class="toc-l2"><a href="#day-13-20251220-picoctf-verify-驗證">Day 13 2025/12/20 picoCTF Verify  驗證</a></li><li class="toc-l2"><a href="#day-14-20251223-picoctf-strings-it">Day 14  2025/12/23-picoCTF strings it</a></li><li class="toc-l2"><a href="#day-15-20251224-picoctf-fixme2py">Day 15 2025/12/24-picoCTF fixme2.py</a></li><li class="toc-l3"><a href="#啊為什麼">啊?為什麼</a></li><li class="toc-l2"><a href="#day-16-20251225-picoctf-unminify">Day 16  2025/12/25-picoCTF Unminify</a></li><li class="toc-l2"><a href="#day-17-20251226-picoctf-first-find">Day 17  2025/12/26-picoCTF First Find</a></li><li class="toc-l2"><a href="#day-18-20251227-picoctf-includes">Day 18  2025/12/27-picoCTF Includes</a></li><li class="toc-l2"><a href="#day-19-20251228-picoctf-hashingjobapp">Day 19  2025/12/28-picoCTF HashingJobApp</a></li><li class="toc-l2"><a href="#day-20-20251229-picoctf-collaborative-development">Day 20  2025/12/29-picoCTF Collaborative Development</a></li><li class="toc-l2"><a href="#day-21-20251230-picoctf-pw-crack-1">Day 21  2025/12/30-picoCTF PW Crack 1</a></li><li class="toc-l2"><a href="#day-21-20251230-picoctf-webdecode">Day 21  2025/12/30-picoCTF WebDecode</a></li><li class="toc-l2"><a href="#day-22-20251231-picoctf-crack-the-gate-1">Day 22  2025/12/31-picoCTF Crack the Gate 1</a></li><li class="toc-l2"><a href="#day-23-202611-picoctf-flags">Day 23  2026/1/1-picoCTF Flags</a></li><li class="toc-l2"><a href="#day-24-202612-picoctf-cookie-monster-secret-recipe">Day 24  2026/1/2-picoCTF Cookie Monster Secret Recipe</a></li><li class="toc-l2"><a href="#day-25-202613-picoctf-introtoburp">Day 25 2026/1/3-picoCTF IntroToBurp</a></li><li class="toc-l2"><a href="#day26-202614-picoctf-ascii-numbers">Day26 2026/1/4-picoCTF ASCII Numbers</a></li><li class="toc-l2"><a href="#day-27-202615-picoctf-bookmarklet">Day 27 2026/1/5-picoCTF Bookmarklet</a></li><li class="toc-l2"><a href="#day-28-202616-picoctf-local-authority">Day 28 2026/1/6-picoCTF Local Authority</a></li><li class="toc-l2"><a href="#day-29-202617-picoctf-scavenger-hunt">Day 29 2026/1/7-picoCTF Scavenger Hunt</a></li><li class="toc-l2"><a href="#day-30-202618-picoctf-where-are-the-robots">Day 30 2026/1/8-picoCTF where are the robots</a></li><li class="toc-l2"><a href="#day-31-202619-picoctf-wave-a-flag">Day 31 2026/1/9-picoCTF Wave a flag</a></li><li class="toc-l2"><a href="#day-32-2026110-ctflearn-morse-code">Day 32 2026/1/10-CTFLEARN Morse Code</a></li><li class="toc-l2"><a href="#day-33-2026111-ctflearn-base-2-2-the-6">Day 33 2026/1/11-CTFLEARN Base 2 2 the 6</a></li><li class="toc-l2"><a href="#day-34-2026112-ctflearn-vigenere-cipher">Day 34 2026/1/12-CTFLEARN Vigenere Cipher</a></li></ol></nav></aside>
+    <div class="prose" lang="zh-Hant">
+      <p class="lang-note i18n-en" lang="en">This post is written in Traditional Chinese.</p>
+<blockquote class="callout callout-important"><p class="callout-title"><span class="i18n-zh" lang="zh-Hant">重要</span><span class="i18n-en" lang="en">Important</span></p>
+<p>理論上所有文章<strong>都有標記來源</strong>。但如果您認為<em>使用截圖公開文章部分內容或引用方式不太妥當可能會對您造成影響</em>，請透過 Discord 聯繫我：<code>zackzheng_online</code>。收到訊息後，我會刪除所引用的圖片或文章，並會在您的意見下重新考慮是否要繼續引用您的文章，之後也會尊重您的決定。</p>
+<p>In principle, all articles <strong>include source attribution</strong>. However, if you think that <em>sharing screenshots of part of an article or the way it’s cited could be inappropriate and affect you</em>, please contact me on Discord: <code>zackzheng_online</code>. Once I receive your message, I will remove the referenced images or articles and reconsider whether to continue citing your article, and I will also respect your decision moving forward.</p>
+</blockquote>
+<blockquote>
+<p>第一步是你必須說：「我辦得到」 — 威爾.史密斯</p>
+<p>二十年後，你會懊悔更多的是那些現在沒做，而不是真的做了的事。所以，拋開繩結，駛離安全的港灣。掌握好你的風向，勇敢的探險，夢想，發現吧。 -馬克．吐溫</p>
+</blockquote>
+<h2 id="day1-2025113-picoctf-flag-in-flame">Day1 2025/11/3-picoCTF Flag in Flame<a class="anchor" href="#day1-2025113-picoctf-flag-in-flame" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/HyW0lM8ybx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先解開base64<br><img src="https://hackmd.io/_uploads/BkS7NMI1Wg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>得到這張圖片<br><img src="https://hackmd.io/_uploads/H1HkXzIk-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<blockquote>
+<p>很重的ai味</p>
+</blockquote>
+<p>然後<del>辛苦的</del>丟給ai解碼<img src="https://hackmd.io/_uploads/H1bv7MUk-x.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>flag就有拉</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{forensics_analysis_is_amazing_c75dd08e}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/S14rVf8kbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day2-2025114-picoctf-inspect-html">Day2 2025/11/4-picoCTF Inspect HTML<a class="anchor" href="#day2-2025114-picoctf-inspect-html" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/SkqQLdDkbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>首先打開網站<br><img src="https://hackmd.io/_uploads/BkqIUdvJWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後右鍵-&quot;檢查&quot;<br><img src="https://hackmd.io/_uploads/Hksv8OP1Wg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>把<code>&lt;body&gt;</code>展開<br><img src="https://hackmd.io/_uploads/Hk9tUdwk-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/B1DhL_P1Zx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>now we get flag!<br>右鍵flag-copy-Copy element</p>
+<p><img src="https://hackmd.io/_uploads/S1CAL_D1Zg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>(記得去掉!--和--&gt;)<br><code>picoCTF{1n5p3t0r_0f_h7ml_1fd8425b}</code><br><img src="https://hackmd.io/_uploads/HyvO_tD1bl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<blockquote>
+<p>最近都先挑簡單的先做<br>我怕我做太難的會爆</p>
+</blockquote>
+<h2 id="day3-2025115-picoctf-disko-1">Day3 2025/11/5-picoCTF DISKO 1<a class="anchor" href="#day3-2025115-picoctf-disko-1" aria-label="連結到此段  Link to this section">#</a></h2>
+<figure class="figure"><img src="https://hackmd.io/_uploads/BJyTXau1be.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<p>先點<a href="https://artifacts.picoctf.net/c/537/disko-1.dd.gz" rel="noopener">here</a>下載檔案<br><img src="https://hackmd.io/_uploads/rk6pQaOJbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>打開之後發現檔案是.dd檔<br><img src="https://hackmd.io/_uploads/BkE_Np_J-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>在這邊卡很久，直到看到了<a href="https://0xodinx.medium.com/picoctf-disko-1-writeup-2730afc8f0be" rel="noopener">這篇文章</a><br><img src="https://hackmd.io/_uploads/HJv1JCOyZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>行，我試試看<br>打開kali虛擬機，把檔案傳過去(或用wget下載，用gzip解壓縮<br><code>wget https://artifacts.picoctf.net/c/537/disko-1.dd.gz</code><br><code>gunzip disko-1.dd.gz </code>)<br>先切到放檔案的目錄下<br><img src="https://hackmd.io/_uploads/ByDEy0Oy-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>確認一下檔案類型<br><img src="https://hackmd.io/_uploads/Hyq_10O1-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後直接讀字串<br><img src="https://hackmd.io/_uploads/BJTZg0ukWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>get the flag!<br><code>picoCTF{1t5_ju5t_4_5tr1n9_be6031da}</code><br><img src="https://hackmd.io/_uploads/r1MZW0uybe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<blockquote>
+<p>炫耀下桌布btw<br><img src="https://hackmd.io/_uploads/HkQYxAd1bg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/BJQhxRdyZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+</blockquote>
+<h2 id="day4-2025116-picoctf-log-hunt">Day4 2025/11/6-picoCTF Log Hunt<a class="anchor" href="#day4-2025116-picoctf-log-hunt" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/Bk4OX19Jbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先把log下載下來打開<br>第一行就發現有flag的一部份<br><img src="https://hackmd.io/_uploads/HkZ3rk51Zx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>這就代表說有<code>INFO FLAGPART</code>就是flag會出現的地方<br>按下Ctrl+f把INFO FLAGPART貼進去找(或丟到linux用<code>cat server.log| grep &quot;INFO FLAGPART&quot;</code>)<br>我用linux抓出來了這些字串:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-bash">┌──(kali㉿kali)-[~/Desktop]
+└─$ cat server.log| grep &quot;INFO FLAGPAR&quot;
+[1990-08-09 10:00:10] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 10:02:55] INFO FLAGPART: y0urlinux_
+[1990-08-09 10:05:54] INFO FLAGPART: sk1lls_
+[1990-08-09 10:05:55] INFO FLAGPART: sk1lls_
+[1990-08-09 10:10:54] INFO FLAGPART: cedfa5fb}
+[1990-08-09 10:10:58] INFO FLAGPART: cedfa5fb}
+[1990-08-09 10:11:06] INFO FLAGPART: cedfa5fb}
+[1990-08-09 11:04:27] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 11:04:29] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 11:04:37] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 11:09:16] INFO FLAGPART: y0urlinux_
+[1990-08-09 11:09:19] INFO FLAGPART: y0urlinux_
+[1990-08-09 11:12:40] INFO FLAGPART: sk1lls_
+[1990-08-09 11:12:45] INFO FLAGPART: sk1lls_
+[1990-08-09 11:16:58] INFO FLAGPART: cedfa5fb}
+[1990-08-09 11:16:59] INFO FLAGPART: cedfa5fb}
+[1990-08-09 11:17:00] INFO FLAGPART: cedfa5fb}
+[1990-08-09 12:19:23] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 12:19:29] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 12:19:32] INFO FLAGPART: picoCTF{us3_
+[1990-08-09 12:23:43] INFO FLAGPART: y0urlinux_
+[1990-08-09 12:23:45] INFO FLAGPART: y0urlinux_
+[1990-08-09 12:23:53] INFO FLAGPART: y0urlinux_
+[1990-08-09 12:25:32] INFO FLAGPART: sk1lls_
+[1990-08-09 12:28:45] INFO FLAGPART: cedfa5fb}
+[1990-08-09 12:28:49] INFO FLAGPART: cedfa5fb}
+[1990-08-09 12:28:52] INFO FLAGPART: cedfa5fb}</code></pre></figure>
+<p>再把flag依照出現順序拼出來<br>Get The Flag!</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{us3_y0urlinux_sk1lls_cedfa5fb}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/HyV29y9JZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day4-2025116-picoctf-vigenere">Day4 2025/11/6-picoCTF Vigenere<a class="anchor" href="#day4-2025116-picoctf-vigenere" aria-label="連結到此段  Link to this section">#</a></h2>
+<blockquote>
+<p>忽然想多做一個</p>
+</blockquote>
+<p><img src="https://hackmd.io/_uploads/HJG4QWckWg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>cipher.txt</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>rgnoDVD{O0NU_WQ3_G1G3O3T3_A1AH3S_f85729e7}</code></pre></figure>
+<p>已知key為<code>CYLAB</code><br>那就用線上工具解密!</p>
+<p>我使用<a href="https://ctf.bugku.com/tool/vigenere" rel="noopener">ctf.bugku.com的解密工具</a>來解密<br><img src="https://hackmd.io/_uploads/rJKkVWqyWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>解密之後就有flag啦<br><img src="https://hackmd.io/_uploads/rJvHV-51Zx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{D0NT_US3_V1G3N3R3_C1PH3R_d85729g7}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/Hk084W91Wx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day4-2025116-picoctf-vigenere-2">Day4 2025/11/6-picoCTF Vigenere<a class="anchor" href="#day4-2025116-picoctf-vigenere-2" aria-label="連結到此段  Link to this section">#</a></h2>
+<blockquote>
+<p>忽然又想多做一個</p>
+</blockquote>
+<figure class="figure"><img src="https://hackmd.io/_uploads/BkxCF-cybx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<p><code>readmycert.csr</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>-----BEGIN CERTIFICATE REQUEST-----
+MIICpzCCAY8CAQAwPDEmMCQGA1UEAwwdcGljb0NURntyZWFkX215Y2VydF81YWVi
+MGQ0Zn0xEjAQBgNVBCkMCWN0ZlBsYXllcjCCASIwDQYJKoZIhvcNAQEBBQADggEP
+ADCCAQoCggEBAMCkf11rmV8rgqPvC2ZiPA6W+5RfOTwU6u3WpGvLA+2YFzocBPut
+aATTxTPB+uaN2ZN3Z5J2CTFGmPzI4sUQfSqhZGuAqbfMyDDR8pRswmIYVJ6s0Apc
+Toi7H8m3IShSbeE0pZUSIJpbK1a7V6lJqgwFMDI1qrgNhGgZaMA/l+d2J0vC3EYd
+AijwSs8APcp6woWbFGYwdw5KaBsjn23oVz2G4h3/TmdB5g5e6Oq+kgi38NEpRDS0
+ylXo9mUko3FqS4I6y9gOtDEI4uZaCJZuXHDmBpqZ04MfXbIVlHjF9NMOjDvXLonN
+650oaANBm4bhBlgid0Fx48Z36tbtAVivZEcCAwEAAaAmMCQGCSqGSIb3DQEJDjEX
+MBUwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAHZx6h9r
+G/SE7RCoX6ndk5BOJprRiHpxOqPLAWcDyKHfStln0/HcQZzIrRVRsmoHiOmch+md
+PBA1b+M5aj+3BWtPR9jOY4vht+ZmHAKa0WfQxwb2dBxsRPKTTDea0wN2u8BHLlSM
+PbWPNuz+TKySL41xfwFuM4VN/ywn58GTvdb7HXgwNZCGgo2N1WhRq/dBMiagXMah
+yb6gX4erugCu61T5tyD80hgsNBjaqyIdy/whRfC/Pmn3QHmdkqB5ZCPezwb2OLm4
+5RDGv3WOB5q0BofoUGhVq757QE8qhL3oTvV2WlLoi3YWaZkJMCeR3vnH92cKC1Ov
+FxdQuLOH8GMvl7U=
+-----END CERTIFICATE REQUEST-----</code></pre></figure>
+<p>先讓我們知道<a href="https://www.ssl.com/zh-TW/%E5%B8%B8%E8%A6%8B%E5%95%8F%E9%A1%8C/%E4%BB%80%E9%BA%BC%E6%98%AF%E4%BC%81%E6%A5%AD%E7%A4%BE%E6%9C%83%E8%B2%AC%E4%BB%BB/" rel="noopener">什麼是CSR?</a><br>我在網路上找到了<a href="https://www.ssl.com/zh-TW/csr%E8%A7%A3%E7%A2%BC%E5%99%A8/" rel="noopener">這個工具</a><br>直接把csr的內容貼上去按綠色的就行<br><img src="https://hackmd.io/_uploads/B1srq-5yWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>flag就在<code>Common Name</code>這裡</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{read_mycert_5aeb0d4f}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/r1uC9-9kWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day5-2025117-picoctf-morse-code">Day5 2025/11/7-picoCTF morse-code<a class="anchor" href="#day5-2025117-picoctf-morse-code" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/B1akMMiyZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><a href="https://artifacts.picoctf.net/c/79/morse_chal.wav" rel="noopener">檔案</a>是個音檔<br>我直接丟到https://morsecodegenerator.org/tw/morse-audio-translator 上去解<br><img src="https://hackmd.io/_uploads/ryftNGjyZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>再把所有字改成小寫加上_<br><code>picoCTF{wh47_h47h_90d_w20u9h7}</code><br><img src="https://hackmd.io/_uploads/rJCHHGsyZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day6-2025118-picoctf-caesar">Day6 2025/11/8-picoCTF caesar<a class="anchor" href="#day6-2025118-picoctf-caesar" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/Hy00HnnJZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>data.enc</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{mbyccsxqdrobelsmyxigfknnoo}</code></pre></figure>
+<p>我使用<a href="https://www.dcode.fr/caesar-cipher" rel="noopener">dcode</a>解密<br><img src="https://hackmd.io/_uploads/ryg-vn2J-x.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>看到cross的有意義字源我就覺得這是flag</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{crossingtherubiconywvaddee}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/B1OBw2hJ-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day7-2025119-picoctf-rotation">Day7 2025/11/9-picoCTF rotation<a class="anchor" href="#day7-2025119-picoctf-rotation" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/S1TdclAk-x.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>encrypted.txt</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>xqkwKBN{z0bib1wv_l3kzgxb3l_949in1i1}</code></pre></figure>
+<p>使用<a href="https://www.dcode.fr/rot-cipher" rel="noopener">decode</a>的<code>Automatic Decryption</code>功能<br><img src="https://hackmd.io/_uploads/Hk-bilA1bx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/HyOZil0kWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{r0tat1on_d3crypt3d_949af1a1}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/SJfQjgRJZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day8day9補-2025111020251111-picoctf-ssti1">Day8(Day9補) 2025/11/10(2025/11/11)-picoCTF SSTI1<a class="anchor" href="#day8day9補-2025111020251111-picoctf-ssti1" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/HkbY3jllZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>這個網站要用到<a href="https://www.cloudforce.gamania.com/tw/news_detail?type=technology&amp;id=285" rel="noopener">SSTI惡意指令注入</a><br>然後根據網站上的每個指令依次測試<br><img src="https://hackmd.io/_uploads/r1CLCjgx-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>我在網頁上看到，我覺得可能是這個<br>試了半天沒出來，所以我查了一下<br>找到了<a href="https://medium.com/@jojolucky221/picoctf-20250-web-ssti-1-56b85ac6b278" rel="noopener">外國大佬</a>和另一個<a href="https://hackmd.io/@YuYutw123/picoCTF_Web?utm_source=preview-mode&amp;utm_medium=rec#SSTI1" rel="noopener">佑仔</a>的解題筆記<br><img src="https://hackmd.io/_uploads/rkOPJ3exbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>他們都先使用ls來檢查內容<br><code>{{ config.__class__.__init__.__globals__['os'].popen('ls').read() }}<br></code><br><img src="https://hackmd.io/_uploads/Bk15ZhgeZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後使用</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>{{ config.__class__.__init__.__globals__['os'].popen('cat flag').read() }}</code></pre></figure>
+<p><img src="https://hackmd.io/_uploads/Hk2oZ3xxbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>get flag!</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{s4rv3r_s1d3_t3mp14t3_1nj3ct10n5_4r3_c001_4675f3fa}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/SJMkG3exZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-9-20251111-picoctf-ph4nt0m-1ntrud3r">Day 9 2025/11/11-picoCTF Ph4nt0m 1ntrud3r<a class="anchor" href="#day-9-20251111-picoctf-ph4nt0m-1ntrud3r" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/ryXME2ll-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先下載安裝<a href="https://www.wireshark.org/download.html" rel="noopener">wireshark</a><br>打開<br>file-open<br><img src="https://hackmd.io/_uploads/BkiJr2lg-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>選擇檔案的路徑<br>打開會長這樣<br><img src="https://hackmd.io/_uploads/ByeQIhxlWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後呢就爬文<br>爬到了佬的<a href="https://hackmd.io/GXc9gzpARW6fNj1TtmUqvg?view" rel="noopener">文章</a><br>他上面提到用時間排序<br>因為題目有一個hint是Time is essential<br>接下來逐個找出來(依據佬的筆記大概從 Time 0.002212 開始會出現 Flag 經過編碼之後的東東)<br>然後就轉碼<br><del>flag:<code>picoCTF{1t_w4snt_th4t_34sy_tbh_4r_e5e8c78d}</code></del></p>
+<blockquote>
+<p>說實在我根本不會抓包解包<br>阿結果flag是錯的<br>有反轉<br>我找到了<a href="https://medium.com/@tolentinojesusanthony/picoctf-forensic-ph4nt0m-1ntrud3r-1d79fed7cf0d" rel="noopener">外國人的筆記</a><br>他寫的flag是這個picoCTF{1t_w4snt_th4t_34sy_tbh_4r_f318db22}<br>wc?<br>還是錯的?<br>真要我下手啊<br>ok我解出來了</p>
+<p>包從</p>
+</blockquote>
+<h2 id="day10打贏復活賽2025123-picoctf-repetitions">Day10(打贏復活賽)2025/12/3-picoCTF repetitions<a class="anchor" href="#day10打贏復活賽2025123-picoctf-repetitions" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/ByEaXppbbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/SyCCXT6ZWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>直接解碼<br>一直姐<br>姐到最後的flag</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{base64_n3st3d_dic0d!n8_d0wnl04d3d_dfe803c6}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/SkeuHa6ZZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-11-20251218-picoctf-scan-surprise-掃描驚喜">Day 11 2025/12/18 picoCTF Scan Surprise  掃描驚喜<a class="anchor" href="#day-11-20251218-picoctf-scan-surprise-掃描驚喜" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/B1cVKUZX-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>challenge.zip</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>C:.
+\---home
+    \---ctf-player
+        \---drop-in
+                flag.png</code></pre></figure>
+<p><code>flag.png</code>:<br><img src="https://hackmd.io/_uploads/By7AYU-Qbe.png" alt="flag" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>用線上工具掃描<br><img src="https://hackmd.io/_uploads/HyRy5IbmZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{p33k_@_b00_0194a007}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/BJCZ5UZXWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<blockquote>
+<p>這也能當CTF...</p>
+</blockquote>
+<h2 id="day-12-20251219-picoctf-information-資訊">Day 12 2025/12/19 picoCTF information  資訊<a class="anchor" href="#day-12-20251219-picoctf-information-資訊" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/BJTVPPz7-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>cat.jpg</code>:<br><img src="https://hackmd.io/_uploads/SJOiPDfQZl.jpg" alt="cat" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>我一開始用Hex工具找(想說可能藏在hex)但沒有<br>後來用 <a href="https://online-metadata.com/zh" rel="noopener">Online-Metadata</a> 查看元數據發現怪怪的東西...</p>
+<p><img src="https://hackmd.io/_uploads/H1c7_vMQbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>這個看起來像Base64(按照picoCTF的<del>習慣</del>)，但他沒有關鍵的== :cry:<br>那就試試看吧<br><img src="https://hackmd.io/_uploads/Hy8O_wG7-x.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>是耶<br>耶拿到flag了</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{the_m3tadata_1s_modified}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/B1TcOwMQ-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-12-20251219-picoctf-corrupted-file-檔案損壞">Day 12 2025/12/19 picoCTF Corrupted file  檔案損壞<a class="anchor" href="#day-12-20251219-picoctf-corrupted-file-檔案損壞" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/BkGuH_MQbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>這題是看<a href="https://medium.com/@cozyxss/corrupted-file-picoctf-writeup-1e25eb2bb182" rel="noopener">medium上大佬的文章</a>解的<br><img src="https://hackmd.io/_uploads/BkmVLOzXWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先使用<a href="https://hexed.it/" rel="noopener">hexed</a> 查看文件的Hex值<br><img src="https://hackmd.io/_uploads/Sk4C8dzXWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>有一個JFIF，那他頭會是什麼呢\?<br>會是這些<br><img src="https://hackmd.io/_uploads/rkTID_f7-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>把它改好<img src="https://hackmd.io/_uploads/BkrYDdGmZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>存成jpg<br><code>file (1).jpg</code>:<br><img src="https://hackmd.io/_uploads/ByBnDOfXWe.jpg" alt="file (1)" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{r3st0r1ng_th3_by73s_2326ca93}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/SkmRPuMXZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-13-20251220-picoctf-verify-驗證">Day 13 2025/12/20 picoCTF Verify  驗證<a class="anchor" href="#day-13-20251220-picoctf-verify-驗證" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/BkypLQEQWg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先連上伺服器:<br><img src="https://hackmd.io/_uploads/HJnxw74mWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後先使用<code>ls</code>看有什麼檔案<br><img src="https://hackmd.io/_uploads/ryP9vQ47bg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後 <code>cd files</code><br>And <code>ls</code><br><img src="https://hackmd.io/_uploads/HyFxOm4mbx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後開始驗證sha256<code>sha256sum 02kLdPvr  3HWGffFE  6JGob933....</code><br>你會得到這張表:</p>
+<details class="spoiler"><summary><span class="i18n-zh" lang="zh-Hant">展開</span><span class="i18n-en" lang="en">Show</span></summary>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>87c3b0d3c1ed24251e37b0751349b306686f2a0251a3faafeb0e901bab96b26a  02kLdPvr
+67ca9b396a77d563d66b9158da40f3e4e780e5b244cb65e77722ccc34165a804  3HWGffFE
+9d41432c483dd058dcb3f5b3702946a27d5179aeb4fd97b9fb58397ad7b4ce21  6JGob933
+e4ad546bc827ece358ef790eb2c4c1a55a08bbbc2cd6c78faa0d822f7c4da3cc  AXwbPGqz
+157221d44557474eb5c011f6e85d2b0d41b816483d85bc56d2b49b55582a75ed  F7pJKgt3
+a70750f90599268a714fd82a9a910b763db2ece22567b9c3dfde18726c6a58fc  JZuYuOle
+63bbed35df199e774e7861d14a5abad3d08f1c2209fc9f896bf97cd5a9a93aae  OgbJmSsl
+93d57ad55f4e2b269360de5778c0810778981dee6b17d9b13ccba84546ca9af2  SliwhkVP
+1ef57dcac260991397252b5da02efa8f1504494baef9bcd7d23bbc7797f4f88c  XmYppXhk
+fda3a83becb1507ae394d918f8d2727f4be3c4b54bf4c83e5bd04b37cb21aea7  bSkjXxrA
+6edfd5bb980fee3a9e90219d5d87965d9de3166d6263b40c6ae6b558e378111e  fM4Y8XlN
+22d08fe3955ebc370f9019c2453409fbc550c98b20b3a9def85c33fa19f4d7b2  k3Je1oZv
+5505c750729ed42de1a87f64b68dffe3d476f9c32aa1cc943e76690755c80009  pbXSC543
+b874d11a9a1f8877450b87591deb1b1c4ff080dd2896ca6f7e72acbec9f6fe3c  uVGzmmri
+6219489551ec8831730fc42c70abdd04a16776183c44c62fba833943f3645ff0  yRSmctoR
+1cceaf56a71d4e73576bef1e02a51263d5b8df747fa547c2d64c9ec6a5ef99dd  0AEMwSHP
+38e8f08ab00599f91771494a3476c676463d7e686b2fd978dca699ba548885ad  3KQWpDpt
+4fac90376a7d47bad4240067a8ae5eb6f7f00ad4cf02a00bd2e48540d69d66c4  7GdIoG6L
+40d8639fcba4cb7e9ee47c9faea81e76f7d4ec6ddc6de8e2010632e8d8eee546  Ae01ONEX
+8b8027a9eaae34d31f95ed70fafa9a7012fd5bb488708ed53a9f1b015ad45daf  FA1DL0lH
+53583b95b87644073b3f17b3e31846ae68d6f2ea5732f047afeeee452317399a  K4w4LSpK
+46039a97d82ed9b22c793a7908cf5f904a2252eb53116283d9c24a2ff8019f41  OvH6KubA
+c8b1bea17cc254c984047f98a6943df741ff2077d427587a6c65c9ddaf42e5d1  SuTmtwHT
+b4c9eacca6e5f68024521acb56caae4b289d44fd0d310d3d5ac353fa452d5cf7  Y9apvJeb
+e7c0a3ed6e9db9c3b3fa856ef0ab4bb4e0bf49b90ae8e3420ab600f992bb4d21  bXmTLFnK
+48a4314e1d00be7eff63d4a2fbda29fb479e3698652aac68896ef5b9ce9b922c  frJix6dy
+823db2220a03c17f2b37a15b861f667a457e1e25403d9f2d01976aceb3493e84  l4aPZsIN
+f787bd5c22e33717f8d90da57e2158032a5df0c43853700ed33b1d94625bbd31  q2mcPs3c
+2f71b22c3ac3d84081a92eaf7b59a46a221c3c9899fd252a58fe0699f69ef22d  uiBoxr24
+656376aa2c2e825866edc436b89e25ac5a21a8f2861702f3478dcb7691077903  ybQ7iIWc
+6606c707cf5d145c738ccc7b5f6a404f40499ef2e3d21c81ce8671d701f06428  0QBK0M73
+26b4f4f89ad41f7eb348084add3f9bf7a5baea2500ee47ee57aab7b471d2a233  3RwrWxAh
+7ce150de6af51bbb4a19baeb501171ee3564784209bddb336ed29b3b12e3574e  7M36N0ZG
+1c9666e507482e499e826d19dd2b7814d4f709325109a28f17196c52b16b252a  AfqV5hAX
+f8a39b266528bd3e01ee4ed50d544f49ad819df7275621e6301282c3a293c2ac  FaSiQOUR
+641bec9bdb770bda0e92ba713ff5fe32b939ba16417286e95214ea6685325a20  KM1rOvYX
+25e2d42de09bac8adb698638756c30412028bf2c4428c2a4dae4e95d10056d75  P0pMREh2
+b3a745060d75161684bfe1cbf9bf4ab1a37d73af06867158320bd696241a89f2  TAh3haNF
+f7345e10efa04712bc9c097fbf23822eae117f0b037159d6a625bd12ddcebb43  YJZwL09m
+4eff44752ec8f15bc425835870e5bd0981592f50e511ebd8911b9decb64977c7  byaxGEzl
+c83798cb55b52a3aff7900473a7a7433d0ae4cb42d72ff4173df4acaafdd2e37  fzjMwVlq
+8bf76d372095d248547a60658a86e2930827cef380b240c7ca20a19818184ce0  lCWOa2m6
+70d1cc2066e5c152412866874e9bac892533a2a89044793aef0969e3b5b791a2  qhTEo0LL
+d91b84b4b13b04cb11e2fb03a1a1a35be6e2b5ce10b0b34fc36ac4cc3611c397  urhbGMnd
+c2099aa04d7b40bb64227e4fcda991e2b75a71616deda55f7af562b3fbd5c55e  z8QLAIjY
+7c18ec256d95af21dbb8aa8b7d72ecaee7debf86892230d9c70c1e122c56d796  0ReLqo7l
+497f6e49bb144e85fd61ea03203535e889f931eab00e791f18b5f2ed8039fa4b  3UI1Q3Im
+c6652fec5c49fbbf08d0dc26172f9f453941b54bb24fbed3e68726458ae13734  7S05biBB
+5bcf0bec2d377659b6bc0293e9d3f708dcde86005418edfa830996fde5723a71  AuXnIN8I
+185f93b8ae132b36852afede2d0585c0e202330d007e6d3eadee4a1bca494506  GBMBtUcG
+8516450cd8a2c1ed26f15fcdd48ce78e5cf4fa7b10620600ab2bdcfbe6dd901c  KRxkl4ki
+3497fc8b0d4ed0570bb7bab0f435255d5822625bfacdf1c9f006e30ff939ae82  PK3nRKAh
+8800bd39fbdb26f6e3bbf0bbf67ac5d5ca8527fe5f3c307cbd508ea054c9a031  TIC1KArZ
+e5878ad8affaa6cdfeee8c1970fcf6c356d50614eebe103e6ccf148566bc2574  YXeLAbOj
+51588d7aef92d2e00a3ba0010bdedbb992984f1d198187d9111ce9733afa9afd  c5K8wpvT
+cd14ad97398128bb3f3624b9d81d49ea514f12092eee0f532e5a8f8d8f1518c0  g33i1myO
+31beeb9ce36db82f28a4b2f8702fb41e5a36d5399e5e30d236e782435634c532  lY9YUKSk
+b2864a8afbfed55f3244572a0940b3888c35d1afba85a19ab4e7f68bbf3e8560  qxtRkCQq
+9d8ed791b142d700b470ef60eb19ddbeceae88b1eed9a71a12d7b71214ca79cf  v7gF2ZIR
+87ceec22eb23cd8dbe6b727807153c614e14710ee1b86ebf839837410db961bb  zKjekGtU
+243a3167ec727432c5c588487848805f88562a459f0f52d8fe5c809b4e3961f8  0pYtGDyN
+2b2077661276508f47c2238573c9afba869b7d7afb01252727d8868475d3d0d8  3XFTF7vi
+f9684f3b3118811f5c85374b178594831716598e443cc6d477cb169a6a0f05ed  7SXF5dDA
+41a5529a5f005c4900ea42581a15a8047969650dda0609b11c5b6586e359c68b  Av9IEmci
+e92c298e69e07ca395f7e7871048be6a3e5a89bab1005454ed2dfca91a6de95e  GGpU931s
+a6c1f6ccf857d0e503fd8b700292ede9e3988bdebb39288aafc49c0903e0f2d9  KaGA7sxA
+27f5073db4545e8df8a3724152cee4cada016a613c8f0d4d328b54c42f16dc7b  PVAhaXhI
+dfa5f44af72b450b88589f714b863c56b7e86bace2895f2156010e2ecfa2af69  TJect2dg
+569d19491c54d272ffd4298497b5a9770896be6382101109bffd0b73b63eb91f  YmQKA23p
+87f32602546e3ee981db881b24135755f16c2dbf740c7a0d83bc3f33be3e7fea  cAehfago
+54b08976ea67826a68df7c16e7db1c3b6478351dd7cfac57a2d6bea4b8146cde  gNe3d0tj
+2f630fb284aaf5e4f6f52031834b590e71b734c782a82b8d72d88b83c4da2229  lpgH0BeK
+7d199d5bd3fbdcc98dcd2ac2aa74b4cd8fd3d20edb85ccb92b130e2c45728125  r0zVMZkQ
+22811aaef1d52d627f9d50e0b45cf9ca0f9c3ef119be63074c16ae51110f45ff  vJ3qPWEu
+9910658855ed1d8dc29473f860a3442df235593e96d80dda3a51776a4b9ee793  ze9Qihpg
+8b17e0e68b9508240a82b7606a9ada765d101e3ccca24a401086a1110f10e936  13eD2Klj
+d63f877474df655f49b1d93806c18483f46b39f589135a7ccd623ed88bef296d  3azP1Vr5
+455040106290ee3fe07446351d92a12ad684e0c2e6a06ab4cf822481e95bc5b7  7XpL7kA2
+7a909ad52a38bde6c28501a6875df0fc38c8b82c8931559729fd36b361768b51  BVQMsUMN
+c44f5815aeed931fa385f02b292850b6daf770ad44858c27c55393224c715321  GTH1LeLw
+0598c2535e1fc3d03f2c892ff83cd676db8b2dfabd4be6d52f276d4d9bb87f53  Kopd5uAS
+e178e47068133e1cc218b9606de9afa3abfbcb09374814f6172c7595b2f9e69c  PbCHfm8l
+1a88389eed7357d18148c477dc3565816b1d7449b2a1281d6b323c310e28a3eb  TSGfXer8
+dd9c5e8a0d47f17d0c00aa634c66f98eb7b879d12b46825ce6aa71d322c58857  YoOZ5qVn
+60d1fb2e4aca2163d76ab396fda4adf23b79269c44dc991fc1c154be85937f2a  cAgx0hQ8
+623b335271448a2fac7a26d73a01493a44efc893be975b46b8585df36cec5d8f  h6P0bHfg
+91942183eb850b085e52e516399f7e713d805b8afd679934b6802ebe3f6a0afb  lty8luMw
+4b829119a9a6232baf41272a35cecde1f6caac339be427fce2789cd308bec36b  raIgZC8T
+644d583efc14fc807ebefdf33d64fa6b74991484f8dcae2cb26d560e7886610c  vMdtOisa
+6f8ca03d84f8db4348398d4c57736951c28b2872ef6f918cc4aa03bae67dca3d  zfFqIJrW
+f60eeacf11219c38754b874863e3364d9a90c854f84972ea03e4bb125276b42c  15s8svF3
+e33e177eef2c1a5dd0cae42ea2dbecfb66255c16340259186f055ba618b88418  3bwissRA
+328cda47e2de47b32cc4f24f3b4f68172fab527d6d1e5face87fc2799dcf9d13  7ZEsnWZx
+2e6bc7379a67c4263a0a7f4bd7dbdab97b4ea565d707807cb708084666032e04  BYWVMQ8G
+ae727780ea058767d44fa1fe53053015b2f3d335eb60baaa424e008b5822f5f7  Giagg0HI
+e5dc465374749038b2ba5aace9e3081ec6864751bc959d6efc29e535df911f1d  Kqq1CiRK
+e6ddc0e9eb7ee9ba0dc207c451b86430d18539cb521296447e0318fa483b391a  PisLwk6C
+ebb7493a347527408555b4bbb1993eef74f4b2b10eec578d16fb14d4b338f549  TdeDBXMf
+dc9e3ff877eabdc206dbe9f643dc40743ea6aa18f6140e060478a23d7584686b  Yqx2G9d1
+933a7b99a8fa56bbff31085ee3d8a460fd0d7c2c1395a14cedfde41560caf15e  cBdFMzZa
+0ceaebf53132bb9440f2fb92970ba9c3cec286798f7b7fa5076b172e6777f795  hIbQdK4d
+c344491b0eff8a63926953bb298b2ff433e994b171956b902481d15b8f2aade4  mAZwT81W
+6b6ee3b30337f0a6b7520c1658c0ad09f3587081eb3d7724d0051bf5a1672b4e  rse22gSC
+c029b4109b73350dbb76f7f24bb99ac5345cac5342498d1fc87fb5ae6fa40936  vT94qEUU
+c3366a02b371e9e36ef62ecffffafb99d5e6f380a8ff2c2ada684e3e528c5ec2  ziobqxT9
+658581c1008cb4debd37045626d2f4533b926ebffbd47bd6debfa93205c2d918  1BX0cysv
+fe04a5bb4ebea571df8c206d44f1dfad2634eb0bb112b37afabe104dae8dc270  3llQZxg9
+e8010cfb1b4e7823b43e67e66eaf8be3c9f2d72acae9523d35ee9fde81b8a71b  7dnW8EpS
+29609f6874e6a0d90f060965236de5316b409e826746abb22a77a27b80875906  Bb0A4ZUF
+68f7aa10b412bdc999fe044eda8739a87277c319d08fd329464ae2a7a56aa0f3  Gup9YNYb
+c18bffa33042d9fa4f602aae7c90d1b30a1bdb5b76e34edbe06c0ee0bbdf8e5a  MCFq06DD
+7044b1bd6f78ad3a0730a3781613f2c6e410637b24a1b5a5ed7f96d5c96c04b8  PucU9ljB
+aa1cadfcde7a71b00345bb9d3215deaeec79e00f158fc565cc5984c67c8cd913  Tz1xgD5A
+d35fd57e1130601d9c29856cd73b450010f6138f7198e5821b6f4acc39f83d89  YrKlF95C
+af7a53031091f89d38c3571060f1dd55617ee71cd6b1d03223845c9d0f24c860  caVHWehf
+b96cf609b328b88ab727628fc2b553b517b7f37bc70346977affa67fde226cdd  hueXtQsv
+8b69b43addce521765ddccfea37187495eeb84f5f5c8116dc6fe27b4211ff6e7  mL2zl8ME
+0cd1e34d4adca3f90d94b2334ebde1e0bc2319b33c98b7556d9a38c7d8cd6e8e  s1T1hXGi
+db57334082c1833368719fdda2a899bc8fd1e7a0f3b0d27096ab15e1c4ae4305  vZ9Qc5Cg
+1bb3cd55deefe5255c3a9c864853d3ffc7d78fcfa1e80b882636d696129b3015  1QyIAyVK
+844e0e8877420c40643077f8eb291bb5df39b0d50481078fec186021435cbdfa  3niXrkT4
+ff897449e27281cb7ed245763fa8d73fd8ea0071095d4c250335206c1b43a76e  7e0ugnNi
+dc5dbe21ff011357c37f684459719d403602b8a4e86b024464d97618486fd583  BjOuTdvt
+c8072cd658d67fbc73e872f577c87c549fb04a25dd35f24d89c42e545d679a71  Gyn3Qful
+b1c70e2762730559e1568598f12d7f16c555b06dc86e582c394c52230333bd6c  MRW8xKE7
+c03b6a2fbe7c87a5fa9e287cb676a9790ed1e4ed3520e6e3f9cede72627d9f10  PyzlgxBl
+74260726b5ab74b1c6102bfb1b0e7b29ef9518a7c5d67131bc59598c79bc2703  U6Za1XXb
+a2dba873a39a63ef8bfd29baed73ecb4133036625f9608cdb62615948a7b2d0c  ZS6vNpit
+2da7ab6ad6ab342cea8353a75674c2929a4345a80db4f01a93aa15a7db60036c  cbKOHVgV
+4f6df4fad9fa0304b32dad472c4c4b7a6ebe127ee4289c95d362d3d0daf3a0dd  i9nzJ3r6
+ac5990afaa7d3e7eab00af758c5c159543b49a50b32567954918870b7b177bb6  miUtTQRm
+f686a22552f01df89bef392a046ff02123612b26987df9b822f24427d7f26b8e  sHWDCVFR
+3a50a8f54cd1f0594458e5fbde64a21560c60b953f83ca1d2f82b809678059cf  vZXXKL7g
+7860e56e6f902c36c647e72a368d766ba83ebe61e197d08e2de42bd5b1aa9bb3  1WzFkIC5
+a133863c44b8bc0e541cce1b6a5b4de9cabe1b839c5ef8fdceefc6a0697a35fc  4E42FQrx
+7826f92b35f443fa95562c127341f5b3c216123c41a7ecf093e706c349cede6e  7enMn1rk
+2eb7bee4a425fc3ebe305322319f53e8d677236c0943e0de5af673b00185b639  CDVB02i6
+c6e9af17c752fec2492f39c6db1b9635d934c8175760ef775a954c22ced5ee06  HUGRY61E
+71983ce7ae526a69631cff37cb6b19de5020184d48163d17887e9ec147903bce  MkEdjeVZ
+29f9c223a1d65045492c489d7af46d2b0a5b933094381a1f5ce912772c7f215d  QU8jejZq
+54d50b90efd6b0f691e34cbb69d49b48aea034381a8604748c12bf4dd19f3e36  W2hZvcID
+0498558d284b804a9c2118343d6c4b303d51c91754a4dba104de8f462a62d6c5  ZS7jkTUt
+5cf53330aba9cdd47e7e2f1f3108aac315ee3e45fabf7ba05a4f1af322c5af26  cxjAxbcB
+0f55abfccfae087cc5ee957cb73d9cb8b8cb087d0f78984bd8d93bf8c15f8da7  iBekBdEx
+8e29227a6dbdcf52e800abf249e97ca8ac4907060f55ecec3cd99f5a3b75faad  nYMkLfqq
+c2d13ff8e04507c6276727003de701c035f8961c93cd437ba1eb226db369ddd8  sODASTm7
+2a7472392fa03e83a8aaed7382501f298848540fb03e0d56ccd5e7cc9816761a  vlXYHLR4
+cf8f82e7e63fb26d6bc8680c4d5c7c46bcbdc3bdc12eec5d717c6062da228687  1fPO7Wz1
+542a4fb2057febb1fd47b6737a8f6d238bdc8ce45e114a55e7eb4c7135905725  4RWg3C81
+69ce6ee1d62f4ad48451cc6f485c6e0b9f2fa88dac92bfe410844cbac3ac988a  7iM83rpT
+b72e7c53024adf52255240e22f3caaad0d8f6c8f6fc2c09f59bfe6fc147371b8  CLcdCN8f
+c210b967f2252e448030953a8e49f9addfc7bd4aa2259b06b1e0964be41d714a  HUqcWryv
+051fee8919ce25c4af4f15d002890a28c1c02a0797ac83e9f4f5982337bb46b5  MoKJFjOi
+b3524a2fc95f1380a6ffb9fd77957a72107b266f52ce2b2e2542e1e40c3c8d00  QUesl6sJ
+073f31f0fb7b393f372a1505e5a5735e3e84a18f708305a7fb4e1cec5fe3491e  WJFLBATt
+59bbfbdb82686d9f6fce7e47b60955182ba550fc9af841e273dc758f1bf800fc  ZTxbKkJG
+9365ad6ec42d57a783ac26f8b3b31caf8b8a3103301dbece418824f34d419b52  d5EQVHHc
+5f27354f02e5147c4414cf03ccd428fa94019cfbcf3d22beabc3050bd4455bcf  ia64o1VA
+84220611edf0543f583626df269f0b2c561a096eca96567c0ae519123e9516e8  ngS5ThOq
+c5833172998cc03ea6e5ccfe6c7ff557f24946b974fca77dba421c6df3732519  sTNxbYIX
+b4c4693a6461f521d561a07d60861ce611680a92ae810f9266ef0847086cd35d  vy3RDHxy
+ec510cb763998ebe017a5a30c5f89f11eece72a0fa245626a40727ff54d5ab78  1iUcIRwR
+881a325685b96bcd76ffbaa48636e97e135199818cd6379a611c42659679f08a  4WsDciyV
+9aadbc84cd8e8e5bb5f68ecfbeb873161027f342f15a7239b52b0083cf610d1b  7qVcsxIn
+ee4cd7abd9904fad8b12c5b00ab8fa68649df76395e375904a61c51812ef8f61  CfZp4f2N
+867bb7ab42225150b6bdb7804536729f8ae0354f0f8ae7ef28fb5cab58c44cfd  HVhGYkYw
+1ea4eb8107331a47f0203e8b21815fe4b511a38c662b4ce96b5c5eb1017f6bbe  Mrl2cMHD
+f7a715df3fb3bb452c4b8af29a21076bcf0b064198a31b38e5daa040db720588  QjfpcKtL
+25affd8eb9271463e13f74cdd63003dce0470a63e6a31229ebdafdd4452cb68d  WLCnFHkD
+81a1304a5559dc90f3060350e3253b8ed7844119dcc637de555f80f8eee9b823  ZXWIGnQR
+aadda7398725512ac75dc5910a94163fbd29b8a50c4223a9d8c06fa300151265  dGbl67gA
+dac515417ac42536a6f2cc09432af3a84662ebd30b574248840ed43caef83814  inbE9V4Z
+6319463e65d0a0a102b1582544be4f4504b2e40d4e75d0590cbef669084f7adf  niAMHayw
+cbeb404501866928d3e682a583b2611b226976f4ba8b277ffeb229962758ba75  sbuTFkuC
+c2cfd10715e0618374fd906cb95ef6d6c21266db7aeb9b2213fe94920758d0f8  wH52POYK
+4b970ba0b2be8546d30dc4ca2e77baf3b597cf1d573b4b66f681168572372d77  1kzeT7Bq
+dd81f88c10bea4d2602100f63df1608793ccf7261fd6abb8758a0fa3d62555a1  4YmX8P1z
+00b971a42827648a63305ce92a18112b199d1043935f4180b155cf6176044563  7x5Qa3WK
+52a1324ac1d035c964dc6e5460ed1ef5b5097977e07483df1bac579c3cfe2ad5  D3FjiyXm
+8a21cae12874b809cf04540963572624dc2b30535c302e99499d21f1cc092a1a  HkwhoPkp
+a33699c4c44f57fed1ffbf54b1bc012c01d0855b5bbb3db1ff138e6c44d0c072  Ms5Mvz12
+a8fe7f35be118e6611a07b7f1c62317311dde1d00976783546460fe8100acd9a  QkF8ZdDf
+4c05e355e427358eb7ad0c3c3bb487ddbdd62ce4cf27332f5057cf7e8e44db47  WOHDiZ4q
+b35084176f9bbf055b5d18a474972b1498d40f87c4e3e94b9e4c21b576146892  a2OU257J
+528ba4c7c5c54d43ceff8163fa2d6b57fa4879b4a0c2b94fca9c7e7f1a76cbd9  diVxZXPr
+37616b4f4120b3c0b3a2028aab736a32c32a29a45c75a5b4e8c39b3eff48a636  iyKEK5tY
+f6c4393b9b4b1463b5426919644228acb53886f12a26a171caa4a0c3830bdc67  np9TOAIR
+c8b7aa1ab6096bc03fcb35e4362d9e160dab549efbe1fe2186b107d24d42c066  scPPxxi7
+9a31be04105a29887bab62645b8e1e10690db77a606c74d394af5984ad10cf41  wR9DoLPS
+8da597f2a97e225f9944e433b98fb7c41fc1004d6f8fa12245eebb94f7e4d65e  1s9fb01L
+16f1f957b34292dbbe235f69bcb2930c5ef9cd97958a1b2ac82c74aa4cf8356a  4lpXJyrZ
+fba9f49bf22aa7188a155768ab0dfdc1f9b86c47976cd0f7c9003af2e20598f7  87590c24
+ae5bc69ebe3d9fb3f478666123383a25471d570e1c1afe4186c1f18d54bc082d  DQlu1oVQ
+223542642db77dac29ee7fe5753ee5069730c2d51ec7ae7d0b6e9432e496bbf2  Hw4z4pGA
+c2f8faf5292931f4efb8a941ef4000c49d3ace7be47883794fc9df160552c3aa  N36WmSck
+f73cd546118e8e5dbd289ebc329ed0ca76bea714a02f20de73b70e3066af28b3  RD85xyJi
+774cda7254de090a966573d71bb55449c058dd8dcb484c5e023cc2679e8f09de  WY59WpIg
+ce5563451758665b431ecf2a8b4544d1a3359d0cf3b7486f6cb95eb88ca256f4  a5BwxEPT
+bd121299ac6a5a5a873779f0c04084fb388ae55e4f31313f16b44f4150f13be1  dmc1Epts
+8efc2a80f26e4845f49e6d872ef8b7484bd8b685533bdd85e3bb8149ab69c13f  j21jebUD
+c314ddc739e02ab59ec2d01e98c1d9d7fdcd7ce5d99325284f1bdf7b71278a6a  o4p7FB5l
+cc7bc1f65f086424d6091c052f7bfe74d738a2d42c9c770de74ccea4593d78a2  srli5tAs
+f83a052169e5e576b4a231ebff10638a2f23abe4d8aa12a002f64dcb4feb13e8  whsqK6Xi
+e2121b753185be8ca8bc6c04b01c708461946deb637632edcef57c3423116c3a  2EHy0UNu
+95a809a1598143a50ba620e9387eff3a03fb378be49e9fd2d1209219cdce5cc5  5L6bCEOe
+6600f46e718e227c666cdde6c51bce48a659320dae333a7eece342c4dea32a61  8pMqC98d
+df91b40a5085c2836f69bb1b96a6df3402658c256beea530bc983bac5830f2ca  DUx15XmG
+62083cbec204552c1d2c8c8c80d8078c49bc50c46e9ab267bb1ff47fc6eb56ce  I7ySGmF3
+9dfd2a780eeaf3303ae94e7b7d8ec2d787ac0f8fb381637545be0fa8aa8f6ffe  NTsSRBdP
+04dd8f21134d6b29d037172e279f88315104326e7690e1170a9b546725f7b7bc  RGc1b7Dz
+40a1d6c6a811809c86053fd74a3605f54fb7d0122c933b85d8d2454096f95ff3  WZcRSCOi
+dda2048d594389b16999a6718a6553dde4a327ab9eb27bebf12bda8eb95668c9  aAv6C6d8
+f42d3abadec263c8f31c91007471357d318b16d74a01f8fe7d20c908fe17a4f1  dzxHhn9S
+fc850738aa461ec041eaa58d5ac7f649413eea4784340d140a72b51e5b675889  jFn9chPx
+70f096e8b04163eff93f91c2b61d1e5cc10b4a3622b90f0ec9ef2eb0e81356dd  oNQJCg54
+5216c40b2c74beccdab7999a759968f869fd59b1930f280084215396796cc3b2  t1UlIMzc
+423f0435ca5567e776ae7e47ca2405861f460f8f3ec348ec12527ac6c7ba9535  wp0CW0xc
+cf00202ce2298b01b3bca28c8412d4a0c65f0aa62b2676f495123bfbeaea4c03  2HLMOyNv
+cc6df4c1547d8fb811816b2ad327a9bb253e59d93c62aaeb98939017b6645870  5VDBcjMu
+32f8e050dfb066f8078f94faae3cc03ed87fa077ebb67cf775c750f178d6b73e  9E2Ci7r7
+b96228d54ad202fa43217b4c2954c8540591505ec3f126305bfc3e785bf45a27  Ds4StPpk
+88bc411202ab8c7d4ebc10fac9268101730c9124681673b9988586876bea651e  IihMQr2S
+7cb005d4842b180bfa8c4daef705dff83c7138895425bab63d67a546e4dd1a9f  NULNnaKd
+c914f8e7f55fe0dae00df7de2f563b94a35bca3d9681007a6bfd4aa5629b3841  RH4yp5nD
+79f5d012bffbb470bc99eaf9611eb5ce8c7bd16db0860ede7b13061c67bc1ee9  WjjIvWrX
+0a76cda0ad8b2f8708849ea745dc3ffd183f166045d71cb13b077863ed6424fc  aCxWJytK
+adf13189231f1b754b55284fb88ba95ca6ce8b3c35243455f480b26775da5a3f  ePMDz1YQ
+45afcd76457a40c97f9659a05cd13d0337b0889f42a0ae4070df28d9a1ac153b  jGGKUWQ9
+a5850db06498c64254d80704ece0d78b2ff48c40654d87d2b51b5214fbff8aef  oNq64S7j
+7a5937e19c0a1cc4700c75e4cf61bb9750192dfa3a21f87a5efd7144aa560622  t3cJ6Gfp
+9111a115589f859c5a6e40b4eb933b09413f03ef3b942826455704ede7929af1  x0ODxbKK
+884ddbd229e1d6c068a52593d16482d095d13382bde76ee0d2c48297dcd823cb  2SLddvKm
+309f7a2437d77f542d742b4c8433b9760ece3a28e0b06376df6367ddf93055bc  5aE4Zjfg
+6398aa8391d0428b8e79ad4e8a1405bb270ac470ebed89c8f265eb0451181307  9LgFu97C
+fb5a9c8fd90a25c6ba235fe9a628b20d13ce83e4334d03aef3d8493f0b966a9d  DxLqi3sV
+c67d10e1a117c9e19bf6ab0396f9f079440ab9da4472387705afd3dbe94c69b4  Ijh6n9yp
+668d9e5e57046173395fb63acdfaa81ff1bf3b95c28ca33e5c775a25ca639e7a  NbwekSHV
+076208aac8a77aac84099cb194332245b28833d90572a194a34235546daec8b8  RHX0dhSU
+143885cf956a038b2431e6a26467cdd1edba02262e34dae76b4f6c8cb15c2841  WpLyF4xC
+c5d0c0c77f7f587dbe4ff6815e1a9118adcbe883eedd26d211fc2fb4a8490000  aR087rW1
+e8ef074570d9f9216d3b4307ad34a6318bfa7e09bdb99690a94e31c86e55842d  eqMPkSW0
+46d9aec14ab002ed547afd904c0ee870e89e80d0b75c5fde80a12975f86c3bae  jQrw8bQO
+2c15b651913537f4216378ff7c4a1918801106afb9c5b21dc165935b3866bb0e  oX1HkX8C
+87b3755499a7f9ec32b58f824497e0430b56caf1fc9a5277e040931d295bbe44  tYVdC1Z0
+c3c23fd9f25161a0035e5da701217a503c07c2e319d4ad142582b7f2282c2d35  x0THPKVQ
+95378cce58d7294397ea548531b741c930541ec263b1bd493b1a614d2bc5aca5  2y6eiPnY
+42973faba65fb71a21f0be92df8ce8e1a125d4cb63040ff6f3c2940a33c91391  5guDO1cS
+dfd1c4c8ebb2a7182215628189d6d9e2f94442851587c67449bbbb35e59a6fe2  9hbn5BeA
+403f37e76707172160f04ed6a9504577ae21a64566c6726513f34d50f822e691  DyULYdws
+c353941de39d0f499f8209894b87271c686f9ed24777d6e9b8597e2fcecca2c7  Iqbw9pQz
+8e162fd2690eec9cf078f73e3d5b69dd5cadacc1445cda4200c58954ef50657d  O5vpRSXk
+95637288a9ab3da1ce9b8cfa0d94113130fc3a9aa6b4ad98997f564bc1d86850  S7zBjDOu
+18ebedda8b2cb23c4654e46952279b1baa55044bcef4826605856c060d77ce89  WruPiHQS
+4fd79cb8de09d7442630f056b2f53c96eb69697979e5c1da0b634c5fc56e4ae2  b9BDTW02
+90df23c896109b9efe024c5db6a6e0d86baea53ac94c9b0dedbfbafa38b8249d  eyrV73UR
+a0733685ed7b4ac960c93b436bfe0ed8d7951bc4e7c36e88bce9e11c440ff88e  jS1LPICH
+007a2a95c38ecbc60d4397ea23e78d80f66df0fdc1ab6da3bc40b946a220ec72  opYpNJ2C
+37519abebb056c68fd80d906dd14156640b71699b908c76bdabb711daf646230  tqcK3Nrs
+d412711f9b1b3a52603441c833d6624e27f51a9b80e6cfc6379ab257dfb9a08d  xPX9SADx
+c422793ffec6bb8b5602ec5a7ae05abd8761fd9479903ab863379607920ed104  2ypuxhr6
+507bd8c2cf6263f43e12316ba1540541f4457a061c667397a24ab47447e6851e  5oxXh5Er
+e0d7b24c4d84891c1fc8f3968911e5932e80b55d709b221d480bd176ac7fbd98  9twFwHiq
+4e6d2443841f31671acbb9e5b7c35a0c02a5075b9b325d79179b7e2b6b79c2e3  EI5Rua6h
+a4728e5d090507ee411759bbcf3073d7a305be0a4d856d1c07428b48bba06a9f  JHLXVG98
+454a72f9354c59571244685ba6835d3f752b58f7cc4372278107e88b39225da9  O8mpr58x
+6cec547c3b92dd27fb74c0c27bd61e2c170923cf0c01a41a5cee8c473a11db62  SOpZbONn
+52c9b94fc51de375d02bba6897354a7e97bd7573cb2e022067ce807ee42d214c  XKypMMiJ
+ba7daabeff21c6465e8214b039ed49821bd8b4bf28aee5f107a98f0ddec7174c  bJ8uPssG
+f23046a5e9f1964a9bb81d017bad80b827aab48527c3e7c7a0ad1bb3b6994177  fANUtdte
+c3aa5b21307d698126130bcef215ac9829a506ab7f9b1361da1e8c245eb005c4  jg2ztGlp
+289248d1bb64efec318ef40fb10633a65c10af562bd2d25c84220051a15af050  p0yUpsYe
+ce222b6b65e012e7a0209bc9951690597779b042d556a6f2015b1c21b9901a09  uF2fheP1
+dd7df9683d05b5eed8c280eedbafd2c2fa01868c649eb94cc79d753e0e254499  xa0pHpo3
+585f5acca06e7c1d47cc3871654206fa70adeecc39cd8c584f77d52f8a4d3419  34asQJAj
+ddcfd164213fa595f38b103d0436c39ce383bad8303e0609d5d328356c7cde7a  5uH65mOX
+fb47580434abe1c8177cd757f32d08d74c3445776c8f487db0a987828026b92c  AHwWjpbL
+4c29d7fe7d4c1498418c49bb9c20df5eae2b6067f65b2eebf7ffea74eb81572b  EtkxnTjE
+74d7f30eb65b30657c517e1b4d70cf6e4d47103c9da773aa539bda1ea712a956  JKlfmBiL
+a8a95903fa5337abcac799769cee16ec354661351f89f7ad9b1dbb81a49dd032  OFSlnCKK
+2880efaf431ff729cf2b7f8cc3d3e8934893dd336996081eea36a2260d424cc6  SXfbixMa
+750b63262b65068258396891e77f7afa851394bde7a9c8c3098cbf8ae1ddb5e5  XZocCx02
+77fd76cc340322ae8a41d8f87d5951b0c60949bf7a1d51d901e90f27e5141b83  bJquvh3E
+5c9d5df75a524bdb064fc6c49d7d9abde624b1994dfc896a3a54e4d9e8ab1076  fFbQAlD7
+70086a1d65272fcd55e417986c4684f9f86943de88ad93f5b7c6d69ca825a500  jpTG7wle
+dcc077e5d75839805b8cf90bcd85e0213e2a418d551f2229a99c75365397b32c  p8McbjLN
+6b22bc5d41ab8d43ee09c94756001d16aef5f9b04e51108543e35b80c79b1690  uFoxxMAD
+b2446a99ef12511def4327e9504d527cc7de79dc4eb84bab5b6397a5e8c10513  y2TwAQsl
+bbce48808c1a06ba47e9434e289b3b3e7e7cc8219d6853417c4bf135b42458d1  3FS3M7tr
+cc3c691e0a2a275d32a8053c12224af4e3fb999db15a72f1cc5325098a07deb8  6GarVCiO
+5e44db07e934c2dd969458e30315968206b045c1fdc3547d34b35263f229bbb3  ANd9SGuS
+a0284a0b9ded5bccbf028caaf2fe3dde70cb48592235b7ded9abd95f11e3a48a  EwczAgxU
+5e283b6d019cccf1dce1e6e2e7019d02337f8835f430dfa8b7c48905f32af0cc  JPzzPv2R
+d69c85eab19d904cd5b87221c1ba1603a5ea3e17fbc76cb1b7e6ad31b7c438fe  OHWOluJj
+eb5d4024a654c9118dec859745745a864f544737dc359535b69928b35c6555ac  SibjLvWM
+2a5f932d98aac9a4ed47b34c52225286b793e5aaf4d722448e4bcdae5d07fe72  Xkrt40pJ
+2fd9ca2343a1cb251e1cf91a173be3b49ed959f4f29a84b9afe9bf8726c9a4c0  bOxuzUXf
+f73af464819c557059ab54ff29f6829dd8192668135cb7a669ce151d64cc60b5  fG3pxqYw
+55813904319e7c9140ff0a35e5dbf99ea63b4613a95c02adf1108bef200a25e8  k1uy8MT2
+43b0bb9e34a853f07dc21a7a3ffb954c249acbe7ea5649bd773ef2c7b9051e7d  pGy7EVYy
+4eaf000af731b44485e16646f9ae132778d1bc99997a6104fddf44af765d6bf1  uHK0HPxg
+00ae7e498b319b92bc56ae2562fa2c8535062260c77c3cf66f9fa0d6ae3c662e  yCXEcn1e</code></pre></figure>
+</details>
+<p>用notepad/vscode/任何文本編輯器 按下<code>ctrl+f</code>查詢題目所給的校驗碼<br><img src="https://hackmd.io/_uploads/ByNRYmNXZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>會是<code>87590c24</code>這個檔案<br><code>cd ..</code>回到上層資料夾<br>然後執行 <code>./decrypt.sh files/87590c24</code><br><img src="https://hackmd.io/_uploads/SJY_YQNXbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{trust_but_verify_87590c24}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/S1F9FX4mWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-14-20251223-picoctf-strings-it">Day 14  2025/12/23-picoCTF strings it<a class="anchor" href="#day-14-20251223-picoctf-strings-it" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/Hkcwce_QZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>首先打開<code>strings</code><br><img src="https://hackmd.io/_uploads/B1l0qg_7Wx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>ctrl+f</code>搜尋<code>picoCTF</code><br><img src="https://hackmd.io/_uploads/ryHWjgd7Zl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{5tRIng5_1T_FB7D7Bb6}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/HyqGiluXWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-15-20251224-picoctf-fixme2py">Day 15 2025/12/24-picoCTF fixme2.py<a class="anchor" href="#day-15-20251224-picoctf-fixme2py" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/SJ-cYLFmZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>fixme2.py</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-python">
+import random
+
+
+
+def str_xor(secret, key):
+    #extend key to secret length
+    new_key = key
+    i = 0
+    while len(new_key) &lt; len(secret):
+        new_key = new_key + key[i]
+        i = (i + 1) % len(key)        
+    return &quot;&quot;.join([chr(ord(secret_c) ^ ord(new_key_c)) for (secret_c,new_key_c) in zip(secret,new_key)])
+
+
+flag_enc = chr(0x15) + chr(0x07) + chr(0x08) + chr(0x06) + chr(0x27) + chr(0x21) + chr(0x23) + chr(0x15) + chr(0x58) + chr(0x18) + chr(0x11) + chr(0x41) + chr(0x09) + chr(0x5f) + chr(0x1f) + chr(0x10) + chr(0x3b) + chr(0x1b) + chr(0x55) + chr(0x1a) + chr(0x34) + chr(0x5d) + chr(0x51) + chr(0x40) + chr(0x54) + chr(0x09) + chr(0x05) + chr(0x04) + chr(0x57) + chr(0x1b) + chr(0x11) + chr(0x31) + chr(0x0e) + chr(0x51) + chr(0x5c) + chr(0x44) + chr(0x51) + chr(0x0a) + chr(0x5b) + chr(0x5a) + chr(0x19)
+
+  
+flag = str_xor(flag_enc, 'enkidu')
+
+# Check that flag is not empty
+if flag = &quot;&quot;:
+  print('String XOR encountered a problem, quitting.')
+else:
+  print('That is correct! Here\'s your flag: ' + flag)</code></pre></figure>
+<p>打開之後vscode就先報了錯<br><img src="https://hackmd.io/_uploads/rJZjt8YXZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>運行之後的報錯提示<br><img src="https://hackmd.io/_uploads/HJGB98tmZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>結果是少一個=所造成的問題<br>我們把它加上<br><img src="https://hackmd.io/_uploads/rynwqUFmbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>耶<br><img src="https://hackmd.io/_uploads/H1FO9IFmWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{3qu4l1ty_n0t_4551gnm3nt_e8814d03}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/HkTt5UYX-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h3 id="啊為什麼">啊?為什麼<a class="anchor" href="#啊為什麼" aria-label="連結到此段  Link to this section">#</a></h3>
+<p>在程式語言裡，=是用來指定給變數一個值的<br>像是</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-python">a=100</code></pre></figure>
+<p>而這個程式碼是要判斷flag是不是&quot;&quot;<br>而判斷會使用==</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-python">if flag == &quot;&quot;:</code></pre></figure>
+<p>所以把原本是指定意義的=再加上去一個就可以正常判斷了!<br>基本上所有程式都是這樣判斷的</p>
+<h2 id="day-16-20251225-picoctf-unminify">Day 16  2025/12/25-picoCTF Unminify<a class="anchor" href="#day-16-20251225-picoctf-unminify" aria-label="連結到此段  Link to this section">#</a></h2>
+<p>btw聖誕節快樂<br><img src="https://hackmd.io/_uploads/Bypj9o5X-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>網站打開來長這樣<br><img src="https://hackmd.io/_uploads/Hyzp9jcQZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>右鍵-檢視網頁原始碼<br><img src="https://hackmd.io/_uploads/S1RR5iqXWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後<code>CTRL+F</code>搜尋<code>picoCTF</code><br>會在第十五項看到Flag<br><img src="https://hackmd.io/_uploads/BkGmsjcQZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{pr3tty_c0d3_622b2c88}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/HkuNsjqXbx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-17-20251226-picoctf-first-find">Day 17  2025/12/26-picoCTF First Find<a class="anchor" href="#day-17-20251226-picoctf-first-find" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/HJge5gn7We.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>files.zip</code>:<img src="https://hackmd.io/_uploads/r1bz9g3Xbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/BJWH9gnQbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>直接搜尋<code>uber-secret.txt</code><br><img src="https://hackmd.io/_uploads/H138ce2m-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{f1nd_15_f457_ab443fd1}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/BJX_qln7Wx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<blockquote>
+<p>這麼簡單還要出??</p>
+</blockquote>
+<h2 id="day-18-20251227-picoctf-includes">Day 18  2025/12/27-picoCTF Includes<a class="anchor" href="#day-18-20251227-picoctf-includes" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/rkHe6E6mWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>會到這個網頁<br><img src="https://hackmd.io/_uploads/H1bmpEpQbx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>右鍵-檢查-原始碼<br><img src="https://hackmd.io/_uploads/S1ok0EaQ-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>script.js</code>和<code>style.css</code>就能發現flag的頭和尾<br><img src="https://hackmd.io/_uploads/SJeBC4pQWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/HJaHA4aQ-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>並起來</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{1nclu51v17y_1of2_f7w_2of2_b8f4b022}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/ByYjxS6XZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-19-20251228-picoctf-hashingjobapp">Day 19  2025/12/28-picoCTF HashingJobApp<a class="anchor" href="#day-19-20251228-picoctf-hashingjobapp" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/ByfnOt0XZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先連線到他給的伺服器<code>nc xxx.picoctf.net (port)</code><br><img src="https://hackmd.io/_uploads/HJQlKt07Zl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後使用<a href="https://tool.chinaz.com/tools/md5.aspx" rel="noopener">站長工具</a>來加密<br>結果要看32位[小]<br><img src="https://hackmd.io/_uploads/H1xIYKRmWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後像我一樣把所有的題目加密完<br><img src="https://hackmd.io/_uploads/rJ5wYtR7be.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>就會有flag了<br><img src="https://hackmd.io/_uploads/Syi7iYRQ-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{4ppl1c4710n_r3c31v3d_bf2ceb02}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/r1XFYtCm-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<h2 id="day-20-20251229-picoctf-collaborative-development">Day 20  2025/12/29-picoCTF Collaborative Development<a class="anchor" href="#day-20-20251229-picoctf-collaborative-development" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img src="https://hackmd.io/_uploads/HyuYepJNWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先給電腦裝一下<a href="https://git-scm.com/install/windows" rel="noopener">git</a><br><img src="https://hackmd.io/_uploads/B1hQ-61V-x.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/SJQHZ61V-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>讓git添加到系統pach<br>一路next<br>然後等它裝完後在檔案的下面跑cmd<br><img src="https://hackmd.io/_uploads/SkEqZa1Vbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>git branch -a </code><br><img src="https://hackmd.io/_uploads/SkxnWakNWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後使用 <code>git diff feature/part-1..feature/part-2 &amp;&amp; git diff feature/part-2..feature/part-3</code><br>這裡參考了<a href="https://medium.com/@vgqxjb/collaborative-development-9c1875e7dce2" rel="noopener">這篇文章</a><br><img src="https://hackmd.io/_uploads/rkSUMayN-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/r15Ifp1EZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{t3@mw0rk_m@k3s_th3_dr3@m_w0rk_7ae8dd33}</code></pre></figure>
+<figure class="figure"><img src="https://hackmd.io/_uploads/B151QayNZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
+<blockquote>
+<p>文章要換地方了 hackmd-&gt;zackzheng's blog</p>
+</blockquote>
+<h2 id="day-21-20251230-picoctf-pw-crack-1">Day 21  2025/12/30-picoCTF PW Crack 1<a class="anchor" href="#day-21-20251230-picoctf-pw-crack-1" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="950" height="746" src="https://github.com/user-attachments/assets/6f802ac3-9e5b-4025-b004-3fe79a95d070" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>先用vscode打開資料夾<br><img width="321" height="200" src="https://github.com/user-attachments/assets/5a516e9a-a435-454f-bb67-f3a4873b11c4" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後執行 <code>level1.py</code><br><img width="1117" height="93" src="https://github.com/user-attachments/assets/b16129f6-6403-4e51-acca-2d2e12d2fb80" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>密碼是8713<br><img width="1005" height="123" src="https://github.com/user-attachments/assets/4cf8703f-77da-460f-94af-e08689061bb6" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{545h_r1ng1ng_1b2fd683}</code></pre></figure>
+<p><img width="619" height="108" src="https://github.com/user-attachments/assets/af11e4c5-864a-4c8d-9f54-59943c60e2b0" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-21-20251230-picoctf-webdecode">Day 21  2025/12/30-picoCTF WebDecode<a class="anchor" href="#day-21-20251230-picoctf-webdecode" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="960" height="710" src="https://github.com/user-attachments/assets/04d99dfd-2f0e-4ff4-8d7b-a9bc84458467" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img width="1915" height="947" src="https://github.com/user-attachments/assets/41695d15-bbbd-46b3-a6f7-01abb92de160" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>右鍵-檢查<br>你應該會在 <code>about</code> 看到怪怪的東西<br><img width="1897" height="936" src="https://github.com/user-attachments/assets/2a8b3fa5-68cd-4509-9a54-a2acbeb5a1cc" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><strong>這絕對是base64</strong></p>
+<p><img width="1027" height="766" src="https://github.com/user-attachments/assets/a55efff4-8098-4039-9d53-12d5c56279a6" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{web_succ3ssfully_d3c0ded_10f9376f}</code></pre></figure>
+<p><img width="128" height="59" src="https://github.com/user-attachments/assets/7242233a-1507-4039-a0e9-6594db197541" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-22-20251231-picoctf-crack-the-gate-1">Day 22  2025/12/31-picoCTF Crack the Gate 1<a class="anchor" href="#day-22-20251231-picoctf-crack-the-gate-1" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="921" height="870" src="https://github.com/user-attachments/assets/e4d73f18-18fa-4eca-a8ac-74e3d93a7db2" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>右鍵檢查發現了怪東西<br><img width="655" height="59" src="https://github.com/user-attachments/assets/6f564daa-1592-4521-ab96-d493d619d068" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>問ai他說這是ROT13<br><img width="1058" height="362" src="https://github.com/user-attachments/assets/f346ab01-0f4e-4360-b363-bc646619564b" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>後來看了<a href="http://medium.com/@mugehajacky/crack-the-gate-1-picoctf-79d8a2983a23" rel="noopener">這篇筆記</a><br>先使用 <code>curl -H &quot;X-Dev-Access: yes&quot; http://amiable-citadel.picoctf.net:54937/</code> 找標頭<br><img width="897" height="976" src="https://github.com/user-attachments/assets/1f7976e2-70ed-4818-9269-b30ba102bc25" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>然後使用 <code>curl -s -X POST <br>-H &quot;X-Dev-Access: yes&quot; <br>-H &quot;Content-Type: application/json&quot; <br>-d '{&quot;email&quot;:&quot;ctf-player@picoctf.org&quot;,&quot;password&quot;:&quot;whatever&quot;}' <br>&quot;http://amiable-citadel.picoctf.net:53947/login&quot;</code></p>
+<p><img width="1837" height="445" src="https://github.com/user-attachments/assets/3eae1d50-b143-4abf-aba9-1546e96efa19" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{brut4_f0rc4_7e5db33b}</code></pre></figure>
+<p><img width="596" height="123" src="https://github.com/user-attachments/assets/5c725876-079d-438c-b683-eb21955b6e44" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>2026新年快樂!</p>
+<h2 id="day-23-202611-picoctf-flags">Day 23  2026/1/1-picoCTF Flags<a class="anchor" href="#day-23-202611-picoctf-flags" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="935" height="809" src="https://github.com/user-attachments/assets/0d449c51-5c43-4a99-a5ca-51e2c1dd5f9e" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><code>flag.png</code>:</p>
+<p><img width="821" height="548" src="https://github.com/user-attachments/assets/d97c3c4b-e26e-4c80-8b50-65d8a2b2d5e2" alt="flag" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>這是用國際信號旗加密的</p>
+<p>資料來源:<a href="https://zh.wikipedia.org/zh-tw/%E5%9C%8B%E9%9A%9B%E4%BF%A1%E8%99%9F%E6%97%97#%E5%AD%97%E6%AF%8D%E6%97%97%E8%99%9F" rel="noopener">國際信號旗-維基百科</a></p>
+<p><img width="418" height="838" src="https://github.com/user-attachments/assets/24d0abac-4527-4ba3-a854-9f16f3cf2e5a" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>這是我解出來的結果:</p>
+<p><img width="269" height="91" src="https://github.com/user-attachments/assets/c6db9e09-3f2a-4db9-9b15-bdc60d66b24b" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{F1AG5AND5TUFF}</code></pre></figure>
+<p><img width="609" height="133" src="https://github.com/user-attachments/assets/b2e11235-ae1b-4b89-acbc-31b5935bcaa0" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-24-202612-picoctf-cookie-monster-secret-recipe">Day 24  2026/1/2-picoCTF Cookie Monster Secret Recipe<a class="anchor" href="#day-24-202612-picoctf-cookie-monster-secret-recipe" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="935" height="923" src="https://github.com/user-attachments/assets/4574d9b8-fdd4-4b11-a0a6-fb4588220597" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>先輸入帳號密碼</p>
+<p><img width="1002" height="540" src="https://github.com/user-attachments/assets/66860f8c-e28b-4dc8-aeb2-3ca29085b6ca" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>進到這個畫面右鍵檢查</p>
+<p><img width="648" height="349" src="https://github.com/user-attachments/assets/5f660d5c-16b0-4741-b444-2880f008caae" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><code>應用程式-coookie</code> 點開下面所顯示的 <code>http...</code></p>
+<p>把顯示已編碼的網址打開</p>
+<p><img width="449" height="468" src="https://github.com/user-attachments/assets/93952f02-470b-4a65-a714-34bc01a91a4c" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>base64，轉換下</p>
+<p><img width="1287" height="613" src="https://github.com/user-attachments/assets/60b35c2c-eac6-4652-9f92-a5103a7d3e77" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{c00k1e_m0nster_l0ves_c00kies_2C8040EF}</code></pre></figure>
+<p><img width="595" height="133" src="https://github.com/user-attachments/assets/b6f667c9-e5ae-4e44-a32f-4d90f854fe49" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-25-202613-picoctf-introtoburp">Day 25 2026/1/3-picoCTF IntroToBurp<a class="anchor" href="#day-25-202613-picoctf-introtoburp" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="945" height="644" src="https://github.com/user-attachments/assets/0940f584-4a17-47ba-bbae-1da1e5004cb1" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>參考<a href="https://medium.com/@Kamal_S/picoctf-web-exploitation-introtoburp-a2b50bf8e985" rel="noopener">picoCTF Web Exploitation: IntroToBurp</a> 所解的</p>
+<p><img width="1906" height="1004" src="https://github.com/user-attachments/assets/446ff7ee-2ddc-41a3-b68a-b142def92907" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>找到post包</p>
+<p><img width="521" height="27" src="https://github.com/user-attachments/assets/15cee006-9c1c-427a-bb78-51e04e023073" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>點開<br>把opt刪掉</p>
+<p><img width="1453" height="372" src="https://github.com/user-attachments/assets/3be3fba3-c055-4a4a-a728-8217354e5915" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後點左上角第二顆橘色的按鈕</p>
+<p><img width="1017" height="82" src="https://github.com/user-attachments/assets/fc54c04f-09fd-46f3-b3dc-765284c84ecd" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code> picoCTF{#0TP_Bypvss_SuCc3$S_b3fa4f1a}</code></pre></figure>
+<p><img width="606" height="106" src="https://github.com/user-attachments/assets/3d3e25c9-7394-43d6-860a-fc6660baa405" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day26-202614-picoctf-ascii-numbers">Day26 2026/1/4-picoCTF ASCII Numbers<a class="anchor" href="#day26-202614-picoctf-ascii-numbers" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="965" height="754" src="https://github.com/user-attachments/assets/ff8f1132-a60e-4246-9fd1-68b15262d135" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>使用<a href="https://www.litefeel.com/tools/ascii.php" rel="noopener">對照表</a> 來轉換</p>
+<p><img width="332" height="678" src="https://github.com/user-attachments/assets/a656265b-cf7b-4e31-a05a-c34a7a20a399" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><del>或像我一樣給ai解</del></p>
+<p><img width="878" height="689" src="https://github.com/user-attachments/assets/8cfcebf8-7edc-4940-83cc-5a2fa46131c5" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{45c11_n0_qu35710n5_1ll_t311_y3_n0_l135_445d4180}</code></pre></figure>
+<p><img width="602" height="135" src="https://github.com/user-attachments/assets/21a9a4e9-51eb-4197-9497-e61544f069be" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-27-202615-picoctf-bookmarklet">Day 27 2026/1/5-picoCTF Bookmarklet<a class="anchor" href="#day-27-202615-picoctf-bookmarklet" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="947" height="757" src="https://github.com/user-attachments/assets/73d70f30-45ce-40c1-a5c7-bb5d1f65a718" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><img width="1720" height="592" src="https://github.com/user-attachments/assets/34cdc1cc-c099-44b3-a64f-aa55bbe49419" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>直接把程式碼複製起來到 <a href="https://www.programiz.com/javascript/online-compiler/" rel="noopener">線上編譯器</a> 上跑</p>
+<p><img width="838" height="338" src="https://github.com/user-attachments/assets/bb803196-68a9-436e-a919-1f173c1ae8cd" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>點Run</p>
+<p><img width="330" height="154" src="https://github.com/user-attachments/assets/05d39ffb-85c1-44cd-8a47-f7c555903aec" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{p@g3_turn3r_0c0d211f}</code></pre></figure>
+<p><img width="607" height="106" src="https://github.com/user-attachments/assets/926de35f-18e6-4552-a878-1341394e57d6" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-28-202616-picoctf-local-authority">Day 28 2026/1/6-picoCTF Local Authority<a class="anchor" href="#day-28-202616-picoctf-local-authority" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="938" height="821" src="https://github.com/user-attachments/assets/f2c9b8d8-bc37-4773-9e52-26c120e173d0" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>這題我一開始看了<a href="https://medium.com/@Kamal_S/picoctf-web-exploitation-local-authority-21064e2d718e" rel="noopener">picoCTF Web Exploitation: Local Authority picoCTF-Kamal S</a> 的write up，後來發現沒有他提到的<code>secure.js</code>，於是google找到了<a href="https://hackmd.io/@JoeYang/SyQMzdxaR#Local-Authority" rel="noopener">JoeYang-picoCTF 2024 Write up</a> ，在參考下成功解決了問題</p>
+<p>首先先登錄進去</p>
+<p><img width="532" height="251" src="https://github.com/user-attachments/assets/cfc3090e-c2c5-466f-aab2-caa9d49c013c" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>當顯示 <code>Log In Failed</code> 時，右鍵檢查</p>
+<p>把這個<code>hidden</code>先去掉</p>
+<p><img width="627" height="55" src="https://github.com/user-attachments/assets/0654b284-ea3b-4046-9145-351baff3ad5d" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>出現了一個textbox(<del>抱歉C#後遺症</del>)</p>
+<p><img width="259" height="114" src="https://github.com/user-attachments/assets/11a17a05-d698-4eec-bf06-9df3126d098d" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後再看看檢查，有一個<code>type=&quot;text/javascript&quot;</code>，展開來看看</p>
+<p>往下滑發現這個東西:<code>2196812e91c29df34f5e217cfd639881</code></p>
+<p><img width="379" height="46" src="https://github.com/user-attachments/assets/1dd6349f-698e-435c-8fd4-03501c2b7b5b" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>直覺(和別人的wirteup)告訴我這不單純，要貼到文字框</p>
+<p><img width="262" height="144" src="https://github.com/user-attachments/assets/ff1cf1f3-0c99-4fec-8b20-c03366bf8826" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><img width="439" height="132" src="https://github.com/user-attachments/assets/6087fbf5-6914-463c-8bfb-7366bd15f4fc" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{j5_15_7r4n5p4r3n7_b0c2c9cb}</code></pre></figure>
+<p><img width="605" height="83" src="https://github.com/user-attachments/assets/5e0f5947-d18a-4adf-baed-330813d87c72" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<blockquote>
+<p>菜菜 撈撈 嗚嗚</p>
+</blockquote>
+<h2 id="day-29-202617-picoctf-scavenger-hunt">Day 29 2026/1/7-picoCTF Scavenger Hunt<a class="anchor" href="#day-29-202617-picoctf-scavenger-hunt" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="949" height="789" src="https://github.com/user-attachments/assets/8af8dde3-d6d0-43a6-b4d2-4f6538d785f9" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>首先在網頁右鍵-<code>檢視網頁原始碼</code></p>
+<p><img width="1222" height="1031" src="https://github.com/user-attachments/assets/df2b53e0-0168-41f3-bfad-36085680584e" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>就能找到flag的頭:<code>picoCTF{t</code></p>
+<p><img width="624" height="40" src="https://github.com/user-attachments/assets/785850b4-5b66-44c8-9790-800243e7b343" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後我們看一下網頁的<code>what</code></p>
+<p><img width="468" height="228" src="https://github.com/user-attachments/assets/f5438c80-13bc-429a-bb7e-46cbaf65a042" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>右鍵-<code>檢查-原始碼</code>把網頁(一朵雲)點開應該會看到這些檔案</p>
+<p><img width="272" height="153" src="https://github.com/user-attachments/assets/fec8743c-6be3-4959-82a1-361cddd22113" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>點開<code>myjs.js</code>會看到這個:<code>/* How can I keep Google from indexing my website? */</code></p>
+<p><img width="377" height="132" src="https://github.com/user-attachments/assets/7a7cbb06-9123-4e5e-8871-52d4c37afc36" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後點開<code>mycss.css</code>:<br>應該會出現第二個flag的部分:<code>/* CSS makes the page look nice, and yes, it also has part of the flag. Here's part 2: h4ts_4_l0 */</code></p>
+<p><img width="348" height="102" src="https://github.com/user-attachments/assets/f76f841a-f609-4321-b7b1-961527afe873" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>第三個呢?記得<code>myjs.js</code>的<code>/* How can I keep Google from indexing my website? */</code>嗎?</p>
+<p>我試圖用我在<a href="https://developers.google.com/crawling/docs/robots-txt/submit-updated-robots-txt?hl=zh-tw#refresh-googles-robots.txt-cache" rel="noopener">Google for Developers-更新 robots.txt 檔案</a>的下載 robots.txt 檔案中運行cur的指令:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-bash">curl https://example.com/robots.txt -o robots.txt</code></pre></figure>
+<p><img width="1345" height="465" src="https://github.com/user-attachments/assets/1613c873-e6b3-4d59-aa60-0dfedea1a117" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>結果呢....</p>
+<p><img width="893" height="160" src="https://github.com/user-attachments/assets/f02e35d1-4636-49ed-b182-22245710655d" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-bash">User-agent: *
+Disallow: /index.html
+# Part 3: t_0f_pl4c
+# I think this is an apache server... can you Access the next flag?</code></pre></figure>
+<blockquote class="callout callout-note"><p class="callout-title"><span class="i18n-zh" lang="zh-Hant">註記</span><span class="i18n-en" lang="en">Note</span></p>
+<p>其實我一開始打錯了...打成 <code>...\robot.txt</code>，難怪404<br><img width="1110" height="279" src="https://github.com/user-attachments/assets/592507b6-4964-46e0-83e8-1338ffe2a9c1" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+</blockquote>
+<p>耶可以組成flag了...嗎?</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{th4ts_4_l0t_0f_pl4c</code></pre></figure>
+<p>我們還差尾端沒有出來<br>等等....<code>apache?Access?</code><br>算了看看別人最後怎麼解</p>
+<p>我看了<a href="https://medium.com/@tolentinojesusanthony/scavenger-hunt-picoctf-dc37004ed0e3" rel="noopener">Koro的Scavenger Hunt: picoCTF</a></p>
+<p><img width="634" height="568" src="https://github.com/user-attachments/assets/d3587fc6-8c1a-4920-a8e6-22709fe73be9" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>來試試看</p>
+<p>第一個把<code>curl</code>後面的/改成 <code>/.htaccess</code></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-bash">┌──(zackzheng㉿zackzheng-98)-[~]
+└─$ curl http://wily-courier.picoctf.net:58558/.htaccess
+# Part 4: 3s_2_lO0k
+# I love making websites on my Mac, I can Store a lot of information there.</code></pre></figure>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{th4ts_4_l0t_0f_pl4c3s_2_lO0k</code></pre></figure>
+<p>試試看第二個:<code>/.DS_Store</code>:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-bash">┌──(zackzheng㉿zackzheng-98)-[~]
+└─$ curl http://wily-courier.picoctf.net:58558/.DS_Store
+Congrats! You've completed the scavenger hunt! Part 5: _9588550}</code></pre></figure>
+<p>那完整的flag就是:</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{th4ts_4_l0t_0f_pl4c3s_2_lO0k_9588550}</code></pre></figure>
+<p><img width="593" height="133" src="https://github.com/user-attachments/assets/675aa46c-acaa-4669-9eeb-e27096c303e4" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>耶</p>
+<h2 id="day-30-202618-picoctf-where-are-the-robots">Day 30 2026/1/8-picoCTF where are the robots<a class="anchor" href="#day-30-202618-picoctf-where-are-the-robots" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="946" height="771" src="https://github.com/user-attachments/assets/5349eb6b-2254-4c93-b672-6e481bd79cbb" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><img width="1167" height="444" src="https://github.com/user-attachments/assets/6ae802c0-be25-4b37-b9be-074adf68480f" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>根據昨天的經驗，我們要找的是<code>robots.txt</code>，但這次我選擇直接加在網頁後面</p>
+<p><img width="313" height="42" src="https://github.com/user-attachments/assets/4b772cef-5776-4418-bfa9-ea3ece705c39" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後會顯示:</p>
+<p><img width="300" height="90" src="https://github.com/user-attachments/assets/404b988e-2c0f-4c48-84b5-27da9b0887bc" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>下面出現了一個html檔案，我們連過去試試看</p>
+<p><img width="1021" height="263" src="https://github.com/user-attachments/assets/df43d780-bf38-41f4-9171-d6113dc7a68c" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{ca1cu1at1ng_Mach1n3s_cc6b1}</code></pre></figure>
+<p><img width="579" height="130" src="https://github.com/user-attachments/assets/ad5aea85-ef96-4712-b308-85ff40346098" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-31-202619-picoctf-wave-a-flag">Day 31 2026/1/9-picoCTF Wave a flag<a class="anchor" href="#day-31-202619-picoctf-wave-a-flag" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><del>來個炸魚題</del></p>
+<p><img width="957" height="794" src="https://github.com/user-attachments/assets/5f80adcb-b3d7-4671-9d92-7896dd297d6b" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>先使用linux <code>wget https://challenge-files.picoctf.net/c_wily_courier/89a0e56b3f2697fe5d597b2805202b86693dcb0e04aec062e11fe66edbbd04aa/warm</code></p>
+<p><img width="1484" height="346" src="https://github.com/user-attachments/assets/d6ab611b-533b-4f12-80f7-c6406d026d52" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後設定權限(不然沒辦法執行)<br><code>chmod +x warm</code></p>
+<p><img width="443" height="74" src="https://github.com/user-attachments/assets/6e0f8fdf-26dd-42a2-baf2-021192be93aa" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>接下來執行腳本:<code>./warm</code></p>
+<p><img width="627" height="90" src="https://github.com/user-attachments/assets/6f285853-4f9e-4cc2-b285-e291683c18c6" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>然後<code>./warm -h</code></p>
+<p><img width="1360" height="111" src="https://github.com/user-attachments/assets/c2faf6f2-078d-4e0d-838c-7f06aadb920e" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>picoCTF{b1scu1ts_4nd_gr4vy_ac5832c}</code></pre></figure>
+<p><img width="597" height="129" src="https://github.com/user-attachments/assets/cba2084c-b405-4808-9867-97363640d218" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>話說有沒有其他的CTF練習平台阿，不太想一直做picoCTF</p>
+<h2 id="day-32-2026110-ctflearn-morse-code">Day 32 2026/1/10-CTFLEARN Morse Code<a class="anchor" href="#day-32-2026110-ctflearn-morse-code" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="985" height="789" src="https://github.com/user-attachments/assets/e8a123ae-9e28-4915-a311-9c034db0402a" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>這很簡單，直接找個轉換器<br>我用的是<a href="https://codepen.io/ylin/full/GevPbN" rel="noopener">Morse code converter 摩斯密碼翻譯器</a></p>
+<p><img width="1193" height="820" src="https://github.com/user-attachments/assets/7b5a77b8-e30c-44ca-9903-d6f3935e49a1" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>出現的就是flag了(<del>沒意思</del>)</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>FLAGSAMUELMORSEISCOOLBYTHEWAYILIKECHEES</code></pre></figure>
+<p><img width="713" height="145" src="https://github.com/user-attachments/assets/c750beb7-1674-49f8-9560-8f6ed10c5e15" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-33-2026111-ctflearn-base-2-2-the-6">Day 33 2026/1/11-CTFLEARN Base 2 2 the 6<a class="anchor" href="#day-33-2026111-ctflearn-base-2-2-the-6" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="838" height="226" src="https://github.com/user-attachments/assets/108ae19e-a8b4-4e23-9955-fe41509b9e18" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>其實 <code>Q1RGe0ZsYWdneVdhZ2d5UmFnZ3l9</code> 這段編碼是base64...我想說哪來的base2和base6</p>
+<p>使用<a href="https://www.base64decode.org/" rel="noopener">base64decode.org</a> 來解碼</p>
+<p><img width="1721" height="923" src="https://github.com/user-attachments/assets/1d7c8b22-ea79-4cf9-99f1-e99b3ef4e702" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><img width="1230" height="297" src="https://github.com/user-attachments/assets/f098f179-af6d-4685-a4cf-9ab132b5fcf7" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>CTF{FlaggyWaggyRaggy}</code></pre></figure>
+<p><img width="1919" height="877" src="https://github.com/user-attachments/assets/28e1d439-2c13-423a-8d74-a8e60f56751c" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<h2 id="day-34-2026112-ctflearn-vigenere-cipher">Day 34 2026/1/12-CTFLEARN Vigenere Cipher<a class="anchor" href="#day-34-2026112-ctflearn-vigenere-cipher" aria-label="連結到此段  Link to this section">#</a></h2>
+<p><img width="794" height="670" src="https://github.com/user-attachments/assets/6236f701-9b75-40f8-a2d4-4b97dac81512" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>直接使用<a href="https://www.dcode.fr/vigenere-cipher" rel="noopener">dcode</a></p>
+<p><img width="1012" height="653" src="https://github.com/user-attachments/assets/6028305b-5c9e-441e-b070-6012c4ee3a27" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><code>nowing the Key/Password:blorpy</code></p>
+<p>然後點Decrypt</p>
+<p><img width="446" height="153" src="https://github.com/user-attachments/assets/9bba9513-89c8-448e-8e32-57b99c668930" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>flag{CiphersAreAwesome}</code></pre></figure>
+<p><img width="832" height="678" src="https://github.com/user-attachments/assets/ec595823-c449-449a-9ca7-748e8fa71967" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+    </div>
+  </div>
+  <nav class="wrap post-nav" aria-label="更多文章 More posts"><a class="post-nav-prev" href="2026-03-09-pgctf-write-up.html"><span class="post-nav-k"><span class="i18n-zh" lang="zh-Hant">較新</span><span class="i18n-en" lang="en">Newer</span></span><span class="post-nav-t">PGCTF Write-up</span></a><span></span></nav>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="wordmark" href="../index.html">Zack<span>Zheng</span></a>
+      <p><span class="i18n-zh" lang="zh-Hant">寫下來。才算真的懂了。</span><span class="i18n-en" lang="en">Written down. Then understood.</span></p>
+    </div>
+    <div>
+      <p class="footer-h"><span class="i18n-zh" lang="zh-Hant">網站</span><span class="i18n-en" lang="en">Site</span></p>
+      <ul>
+        <li><a href="../index.html"><span class="i18n-zh" lang="zh-Hant">首頁</span><span class="i18n-en" lang="en">Home</span></a></li>
+        <li><a href="../blog/index.html"><span class="i18n-zh" lang="zh-Hant">文章</span><span class="i18n-en" lang="en">Blog</span></a></li>
+        <li><a href="../archive.html"><span class="i18n-zh" lang="zh-Hant">彙整</span><span class="i18n-en" lang="en">Archive</span></a></li>
+        <li><a href="../feed.xml">RSS</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-h"><span class="i18n-zh" lang="zh-Hant">其他地方</span><span class="i18n-en" lang="en">Elsewhere</span></p>
+      <ul>
+        <li><a href="https://github.com/zackzheng1121" rel="noopener">GitHub</a></li>
+        <li><a href="https://zack.siiway.org" rel="noopener"><span class="i18n-zh" lang="zh-Hant">舊部落格</span><span class="i18n-en" lang="en">Previous blog</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-h"><span class="i18n-zh" lang="zh-Hant">主題</span><span class="i18n-en" lang="en">Theme</span></p>
+      <div class="theme-switch" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-theme-set="system" aria-checked="true"><svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span><span class="i18n-zh" lang="zh-Hant">系統</span><span class="i18n-en" lang="en">System</span></span></button>
+        <button type="button" role="radio" data-theme-set="light" aria-checked="false"><svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span><span class="i18n-zh" lang="zh-Hant">淺色</span><span class="i18n-en" lang="en">Light</span></span></button>
+        <button type="button" role="radio" data-theme-set="dark" aria-checked="false"><svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span><span class="i18n-zh" lang="zh-Hant">深色</span><span class="i18n-en" lang="en">Dark</span></span></button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <span>© 2026 Zack Zheng</span>
+    <span><span class="i18n-zh" lang="zh-Hant">以純 HTML、CSS 與一點 JavaScript 建成。</span><span class="i18n-en" lang="en">Built with plain HTML, CSS, and a little JavaScript.</span></span>
+  </div>
+</footer>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+# zackzheng-site
+
+Zack Zheng 的個人網站與部落格。中英雙語，純靜態，沒有框架，也沒有任何 npm 相依。
+
+## 需求
+
+- Node.js 18 以上（只用來執行 `build.mjs`）
+- Python 3（只用來本機預覽，可換成任何靜態伺服器）
+
+## 快速開始
+
+```bash
+node build.mjs                    # 產生所有頁面
+python3 -m http.server 4321       # 預覽：http://localhost:4321
+```
+
+## 新增文章
+
+1. 在 `content/posts/` 新增一個 `.md`，例如 `2026-11-30-my-post.md`
+2. 開頭寫 frontmatter：
+
+   ```markdown
+   ---
+   title: 我的新文章
+   titleEn: My new post
+   date: 2026-11-30
+   category: 網路安全
+   tags: [CTF, 筆記]
+   summary: 一句話摘要，會出現在列表與首頁。
+   summaryEn: One-line summary shown in lists and on the home page.
+   lang: zh
+   ---
+   ```
+
+3. 執行 `node build.mjs`，重新整理瀏覽器。
+
+| 欄位 | 必填 | 說明 |
+| --- | --- | --- |
+| `title` | 是 | 標題 |
+| `date` | 是 | `YYYY-MM-DD` |
+| `titleEn` / `summaryEn` | 否 | 英文介面時顯示；沒寫就顯示中文 |
+| `category` | 否 | 單一分類，blog 首頁可依此篩選 |
+| `tags` | 否 | `[a, b]` 或 `a, b` |
+| `summary` | 否 | 列表、首頁與 RSS 的摘要 |
+| `lang` | 否 | 內文語言 `zh`（預設）或 `en`；介面語言不同時會顯示一行提示 |
+| `slug` | 否 | 覆蓋網址，預設是檔名 |
+| `draft` | 否 | `true` 時不發布；`node build.mjs --drafts` 可在本機預覽 |
+| `cover` | 否 | 封面圖網址，顯示在文章頁標題下方 |
+| `breaks` | 否 | `true` 時每個換行都變成真的換行（HackMD 寫法）；預設是同一段落的行會接在一起 |
+
+從 Fuwari 搬來的文章可以直接沿用 `published`、`description`、`image`，
+產生器會當成 `date`、`summary`、`cover`。
+
+網址規則：`2026-11-30-my-post.md` → `blog/2026-11-30-my-post.html`。
+
+分類與標籤的英文名稱在 `site.config.mjs` 的 `categories`、`tags` 裡對照。
+
+### 中英並列的內文
+
+內文不會自動翻譯。想讓切換語言時只顯示一種，用 `:::zh` / `:::en` 包起來：
+
+```markdown
+:::zh
+## 第一眼
+這段只在中文介面顯示。
+:::
+
+:::en
+## First look
+This part only shows in English.
+:::
+
+區塊外的內容（例如程式碼）兩種語言都會顯示。
+```
+
+
+### 支援的 Markdown
+
+標題、段落、粗體 `**`、斜體 `*` / `_`、刪除線 `~~`、行內程式碼、連結、自動連結、
+圖片、清單（含巢狀、有序、`- [ ]` 待辦）、引言、程式碼區塊（附複製按鈕）、
+表格（含對齊）、分隔線，以及 GitHub 風格的提示框：
+
+```markdown
+> [!WARNING]
+> 這是一則提醒。
+```
+
+也支援 HackMD 的容器：
+
+```markdown
+:::spoiler 點開看解法
+預設摺疊的內容。
+:::
+
+:::success
+PGCTF{...}
+:::
+```
+
+`:::info`、`:::warning`、`:::danger` 同理。文章裡可以直接寫 `<img>` 和嵌入影片的 `<iframe>`；
+其他 HTML 會被當成文字顯示。
+內文從 `##` 開始寫，`#` 是文章標題。兩個以上的 `##`／`###` 會自動產生側邊目錄。
+
+### 圖片
+
+把圖片放在 `assets/img/`，用根路徑引用：
+
+```markdown
+![說明文字](/assets/img/example.png)
+```
+
+只有一張圖的段落會變成帶說明的 figure。本機找不到的圖片會在建置時警告，
+頁面上用佔位框取代，不會出現破圖。外部圖片載入失敗時也會自動隱藏。
+
+## 結構
+
+```
+zackzheng-site/
+├── index.html          主頁（產生）
+├── archive.html        彙整（產生）
+├── blog/               blog 首頁 + 每篇文章（產生，每次建置會整個重建）
+├── feed.xml            RSS（產生）
+├── build.mjs           產生器
+├── site.config.mjs     名稱、網址、連結、主頁文案
+├── content/posts/*.md  文章來源
+└── assets/
+    ├── css/site.css    design tokens、深淺色主題、版面
+    ├── js/site.js      語言、主題、篩選、複製、目錄
+    ├── img/            文章圖片
+    └── favicon.svg
+```
+
+`blog/` 資料夾由產生器管理，不要手動放檔案進去。
+
+## 設定
+
+- `site.config.mjs` 的 `url` 改成正式網址，RSS 與 canonical 才會正確。
+- `email` 留空不顯示；填了會出現在聯絡區塊。
+- 主頁所有文案（hero、關於我、興趣卡片、聯絡）都在 `home` 底下。
+
+## 語言與主題
+
+- 語言：預設跟隨瀏覽器（`zh*` → 中文，其他 → 英文），右上角切換，存在 `localStorage.lang`。
+- 主題：預設跟隨系統 `prefers-color-scheme`。右上角按鈕依序切換「系統 → 淺色 → 深色」，
+  頁尾也有三選一。存在 `localStorage.theme`，選「系統」時會清掉。
+- 雙語字串輸出成 `<span class="i18n-zh">` 與 `<span class="i18n-en">`，由 `<html data-lang>` 透過 CSS 顯示其中一個。
+
+## 部署
+
+整個資料夾就是網站，直接丟到 GitHub Pages、Cloudflare Pages 或任何靜態主機即可。
+不需要上傳 `content/`、`build.mjs`，但留著也無妨。
