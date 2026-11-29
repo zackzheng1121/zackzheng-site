@@ -3,7 +3,7 @@
 
 export default {
   // 正式網址，用在 RSS 與 canonical。結尾不要加斜線。
-  url: 'https://zackzheng1121.github.io/zackzheng-site',
+  url: 'https://zack.siiway.org/zackzheng-site',
 
   name: 'Zack Zheng',
   author: 'Zack Zheng',
