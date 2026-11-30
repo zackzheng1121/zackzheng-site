@@ -140,6 +140,48 @@
     });
   });
 
+  /* ---------- comments (giscus) ---------- */
+  const mount = document.querySelector('.giscus-mount');
+  if (mount) {
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const gTheme = () => {
+      const t = d.dataset.theme || (dark.matches ? 'dark' : 'light');
+      return t === 'dark' ? 'noborder_dark' : 'noborder_light';
+    };
+    const gLang = () => (d.dataset.lang === 'en' ? 'en' : 'zh-TW');
+    let cfg = null;
+    try { cfg = JSON.parse(mount.dataset.giscus); } catch (e) { /* 設定壞掉就不載入 */ }
+    if (cfg) {
+      const s = document.createElement('script');
+      const attrs = {
+        src: 'https://giscus.app/client.js',
+        'data-repo': cfg.repo, 'data-repo-id': cfg.repoId,
+        'data-category': cfg.category, 'data-category-id': cfg.categoryId,
+        'data-mapping': 'specific', 'data-term': cfg.term, 'data-strict': '1',
+        'data-reactions-enabled': '1', 'data-emit-metadata': '0', 'data-input-position': 'top',
+        'data-theme': gTheme(), 'data-lang': gLang(), 'data-loading': 'lazy',
+        crossorigin: 'anonymous',
+      };
+      Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
+      s.async = true;
+      mount.appendChild(s);
+      // 切換主題或語言時同步給 giscus
+      const sync = () => {
+        const f = document.querySelector('iframe.giscus-frame');
+        if (f) f.contentWindow.postMessage({ giscus: { setConfig: { theme: gTheme(), lang: gLang() } } }, 'https://giscus.app');
+      };
+      new MutationObserver(sync).observe(d, { attributes: true, attributeFilter: ['data-theme', 'data-lang'] });
+      dark.addEventListener?.('change', sync);
+      // iframe 載入完成時會先送訊息過來，這時再同步一次（載入前切換的設定才不會漏掉）
+      let synced = false;
+      window.addEventListener('message', (e) => {
+        if (e.origin !== 'https://giscus.app' || synced) return;
+        synced = true;
+        sync();
+      });
+    }
+  }
+
   /* ---------- copy text (contact rows without a link) ---------- */
   document.querySelectorAll('[data-copy-text]').forEach((btn) => {
     btn.addEventListener('click', async () => {

@@ -855,6 +855,21 @@ function buildArchive(posts) {
   });
 }
 
+// giscus 留言區。用文章 slug 對應討論串，換網域或網址參數也不會跑掉。
+function commentsHtml(p, toc) {
+  const c = config.comments;
+  if (!c || !c.repo || !c.repoId || !c.categoryId) return '';
+  const cfg = { repo: c.repo, repoId: c.repoId, category: c.category, categoryId: c.categoryId, term: p.slug };
+  return `<div class="wrap post-grid${toc ? '' : ' no-toc'}">
+    <section class="comments" id="comments" aria-labelledby="comments-h">
+      <h2 class="comments-h" id="comments-h">${t('留言', 'Comments')}</h2>
+      <p class="comments-note">${t('用 GitHub 帳號登入就能留言，留言會存在本站 repo 的 Discussions。', 'Sign in with GitHub to comment. Comments are stored in this site\'s GitHub Discussions.')}</p>
+      <div class="giscus-mount" data-giscus="${esc(JSON.stringify(cfg))}"></div>
+      <noscript><p class="comments-note">${t('留言區需要 JavaScript。', 'Comments need JavaScript.')}</p></noscript>
+    </section>
+  </div>`;
+}
+
 function buildPost(p, prev, next) {
   const root = '../';
   const ctx = { root, file: p.file, ids: new Set(), toc: [], lang: null, feed: false, breaks: p.breaks };
@@ -890,6 +905,7 @@ function buildPost(p, prev, next) {
 ${html}
     </div>
   </div>
+  ${commentsHtml(p, toc)}
   <nav class="wrap post-nav" aria-label="${esc('更多文章 More posts')}">${navLink(prev, 'prev')}${navLink(next, 'next')}</nav>
 </article>`;
   return page({

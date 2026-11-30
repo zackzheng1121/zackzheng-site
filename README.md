@@ -150,6 +150,17 @@ zackzheng-site/
 - `email` 留空不顯示；填了會出現在聯絡區塊。
 - 主頁所有文案（hero、關於我、興趣卡片、聯絡）都在 `home` 底下。
 
+## 留言（giscus）
+
+文章底部的留言區用 [giscus](https://giscus.app)，留言存在這個 repo 的 GitHub Discussions，讀者用 GitHub 帳號登入留言。
+
+1. repo 要是公開的，並在 Settings → General → Features 開啟 Discussions
+2. 安裝 [giscus app](https://github.com/apps/giscus) 到這個 repo
+3. 到 https://giscus.app 填入 repo、選分類（建議 Announcements），把產生的 `data-repo-id`、`data-category-id` 填進 `site.config.mjs` 的 `comments`
+4. `node build.mjs`
+
+`repoId`、`categoryId` 沒填齊時不會顯示留言區。每篇文章用 slug 對應一個討論串，主題與語言會跟著網站切換。
+
 ## 語言與主題
 
 - 語言：預設跟隨瀏覽器（`zh*` → 中文，其他 → 英文），右上角切換，存在 `localStorage.lang`。

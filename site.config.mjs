@@ -25,6 +25,15 @@ export default {
 
   since: 2025,
 
+  // 文章留言（giscus，存在 GitHub Discussions）。
+  // repoId、categoryId 到 https://giscus.app 填入 repo 後就會顯示。兩個都填了才會出現留言區。
+  comments: {
+    repo: 'zackzheng1121/zackzheng-site',
+    repoId: 'R_kgDOWAWlGA',
+    category: 'Announcements',
+    categoryId: '',
+  },
+
   // 分類與標籤的英文顯示名稱。沒列到的會直接顯示原名。
   categories: {
     '網路安全': 'Security',
