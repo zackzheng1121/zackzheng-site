@@ -42,9 +42,10 @@
     
   </header>
   <div class="wrap post-grid">
-    <aside class="post-aside"><nav class="toc" aria-label="目錄 Contents"><p class="toc-h"><span class="i18n-zh" lang="zh-Hant">目錄</span><span class="i18n-en" lang="en">Contents</span></p><ol><li class="toc-l2"><a href="#part-1">Part 1</a></li><li class="toc-l2"><a href="#part-2">Part 2</a></li><li class="toc-l2"><a href="#part-3">Part 3</a></li><li class="toc-l2"><a href="#合併提交">合併&amp;提交</a></li><li class="toc-l2"><a href="#後記與感謝">後記與感謝</a></li></ol></nav></aside>
-    <div class="prose" lang="zh-Hant">
-      <p class="lang-note i18n-en" lang="en">This post is written in Traditional Chinese.</p>
+    <aside class="post-aside"><nav class="toc" aria-label="目錄 Contents"><p class="toc-h"><span class="i18n-zh" lang="zh-Hant">目錄</span><span class="i18n-en" lang="en">Contents</span></p><ol><li class="toc-l2 i18n-zh"><a href="#part-1">Part 1</a></li><li class="toc-l2 i18n-zh"><a href="#part-2">Part 2</a></li><li class="toc-l2 i18n-zh"><a href="#part-3">Part 3</a></li><li class="toc-l2 i18n-zh"><a href="#合併提交">合併&amp;提交</a></li><li class="toc-l2 i18n-zh"><a href="#後記與感謝">後記與感謝</a></li><li class="toc-l2 i18n-en"><a href="#part-1-2">Part 1</a></li><li class="toc-l2 i18n-en"><a href="#part-2-2">Part 2</a></li><li class="toc-l2 i18n-en"><a href="#part-3-2">Part 3</a></li><li class="toc-l2 i18n-en"><a href="#combine-submit">Combine &amp; submit</a></li><li class="toc-l2 i18n-en"><a href="#afterword-and-thanks">Afterword and thanks</a></li></ol></nav></aside>
+    <div class="prose" lang="">
+      
+<div class="i18n-zh lang-block" lang="zh-Hant">
 <p>這個題目把幾乎所有的THJCC題目結合到了一起，我覺得比較像網路解密<br>因為沒看過這種一環扣一環的CTF，只有在網路解密看過</p>
 <p>喔對了如果你也想解檔案<a href="https://file.pg72.tw/share/-ui1zDOk" rel="noopener">在這</a></p>
 <h2 id="part-1">Part 1<a class="anchor" href="#part-1" aria-label="連結到此段  Link to this section">#</a></h2>
@@ -291,6 +292,255 @@ For additional information, please contact us via the following form:
 <p>最後感謝所有人看到這，最後留個base64</p>
 <figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>Q1RGIDFzIG15IDFpdmUh</code></pre></figure>
 <p>這裡就正式結束了</p>
+</div>
+<div class="i18n-en lang-block" lang="en">
+<p>This challenge ties together almost every THJCC challenge into one. To me it feels more like an online puzzle hunt (ARG)<br>because I'd never seen a CTF where every step chains into the next; I'd only seen that in online puzzle hunts</p>
+<p>Oh right, if you want to solve it yourself, the files are <a href="https://file.pg72.tw/share/-ui1zDOk" rel="noopener">here</a></p>
+<h2 id="part-1-2">Part 1<a class="anchor" href="#part-1-2" aria-label="連結到此段  Link to this section">#</a></h2>
+<p>In this part, the file has to be opened as a spectrogram<br>because if I remember correctly the hints were &quot;how to see the sound?&quot; and &quot;0:14~0:17&quot;<br>I used Audacity here<br>Right-click the track → Spectrogram<br>and you'll see a URL<br><img src="https://hackmd.io/_uploads/rkyJAZ2Fbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>092598.xyz</code><br>Visiting it directly gets you rickrolled<br>which probably means we should look it up with whois</p>
+<details class="spoiler"><summary><span class="i18n-zh" lang="zh-Hant">展開</span><span class="i18n-en" lang="en">Show</span></summary>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code class="language-bash">C:\Users\User\Downloads\SysinternalsSuite&gt;whois 092598.xyz
+
+Whois v1.21 - Domain information lookup
+Copyright (C) 2005-2019 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+Connecting to XYZ.whois-servers.net...
+
+WHOIS Server: whois.gandi.net
+Registrar URL: http://www.gandi.net/
+Updated Date: 2026-03-01T15:08:21.0Z
+Creation Date: 2026-03-01T15:08:20.0Z
+Registry Expiry Date: 2027-03-01T23:59:59.0Z
+Registrar: Gandi SAS
+Registrar IANA ID: 81
+Domain Status: serverTransferProhibited https://icann.org/epp#serverTransferProhibited
+Domain Status: clientTransferProhibited https://icann.org/epp#clientTransferProhibited
+Name Server: ANITA.NS.CLOUDFLARE.COM
+Name Server: MICHAEL.NS.CLOUDFLARE.COM
+DNSSEC: unsigned
+Registrar Abuse Contact Email: abuse@support.gandi.net
+Registrar Abuse Contact Phone: +33.170377661
+URL of the ICANN Whois Inaccuracy Complaint Form: https://www.icann.org/wicf/
+&gt;&gt;&gt; Last update of WHOIS database: 2026-03-09T09:10:52.0Z &lt;&lt;&lt;
+
+For more information on Whois status codes, please visit https://icann.org/epp
+
+&gt;&gt;&gt; IMPORTANT INFORMATION ABOUT THE DEPLOYMENT OF RDAP: please visit
+https://www.centralnicregistry.com/support/information/rdap &lt;&lt;&lt;
+
+The registration data available in this service is limited. Additional
+data may be available at https://lookup.icann.org
+
+The Whois and RDAP services are provided by CentralNic, and contain
+information pertaining to Internet domain names registered by our
+our customers. By using this service you are agreeing (1) not to use any
+information presented here for any purpose other than determining
+ownership of domain names, (2) not to store or reproduce this data in
+any way, (3) not to use any high-volume, automated, electronic processes
+to obtain data from this service. Abuse of this service is monitored and
+actions in contravention of these terms will result in being permanently
+blacklisted. All data is (c) CentralNic Ltd (https://www.centralnicregistry.com)
+
+Access to the Whois and RDAP services is rate limited. For more
+information, visit https://centralnicregistry.com/policies/whois-guidance.
+
+Connecting to whois.gandi.net...
+
+WHOIS Server: whois.gandi.net
+Registrar URL: http://www.gandi.net
+Updated Date: 2026-03-01T15:26:16Z
+Creation Date: 2026-03-01T14:08:20Z
+Registrar Registration Expiration Date: 2027-03-01T23:59:59Z
+Registrar: GANDI SAS
+Registrar IANA ID: 81
+Registrar Abuse Contact Email: abuse@support.gandi.net
+Registrar Abuse Contact Phone: +33.170377661
+Reseller:
+Domain Status: clientTransferProhibited http://www.icann.org/epp#clientTransferProhibited
+Domain Status: serverTransferProhibited http://www.icann.org/epp#serverTransferProhibited
+Domain Status:
+Domain Status:
+Domain Status:
+Registry Registrant ID:
+Registrant Name: gugu gaga
+Registrant Organization: A Fake Company
+Registrant Street: No.404 Fake St.
+Registrant City: No have this city
+Registrant State/Province:
+Registrant Postal Code: 123
+Registrant Country: TW
+Registrant Phone: +886.900000000
+Registrant Phone Ext:
+Registrant Fax:
+Registrant Fax Ext:
+Registrant Email: gugugaga980925@gmail.com
+Registry Admin ID:
+Admin Name: gugu gaga
+Admin Organization: A Fake Company
+Admin Street: No.404 Fake St.
+Admin City: No have this city
+Admin State/Province:
+Admin Postal Code: 123
+Admin Country: TW
+Admin Phone: +886.900000000
+Admin Phone Ext:
+Admin Fax:
+Admin Fax Ext:
+Admin Email: gugugaga980925@gmail.com
+Registry Tech ID:
+Tech Name: gugu gaga
+Tech Organization: A Fake Company
+Tech Street: No.404 Fake St.
+Tech City: No have this city
+Tech State/Province:
+Tech Postal Code: 123
+Tech Country: TW
+Tech Phone: +886.900000000
+Tech Phone Ext:
+Tech Fax:
+Tech Fax Ext:
+Tech Email: gugugaga980925@gmail.com
+Name Server: ANITA.NS.CLOUDFLARE.COM
+Name Server: MICHAEL.NS.CLOUDFLARE.COM
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+DNSSEC: Unsigned
+URL of the ICANN WHOIS Data Problem Reporting System: http://wdprs.internic.net/
+&gt;&gt;&gt; Last update of WHOIS database: 2026-03-09T09:10:52Z &lt;&lt;&lt;
+
+For more information on Whois status codes, please visit
+https://www.icann.org/epp
+
+Reseller Email:
+Reseller URL:
+
+Personal data access and use are governed by French law, any use for the purpose of unsolicited mass commercial advertising as well as any mass or automated inquiries (for any intent other than the registration or modification of a domain name) are strictly forbidden. Copy of whole or part of our database without Gandi's endorsement is strictly forbidden.
+A dispute over the ownership of a domain name may be subject to the alternate procedure established by the Registry in question or brought before the courts.
+For additional information, please contact us via the following form:
+ https://www.gandi.net/support/contacter/mail/
+
+
+Domain Name: 092598.xyz
+Registry Domain ID: D627460974-CNIC
+Registrar WHOIS Server: whois.gandi.net
+Registrar URL: http://www.gandi.net
+Updated Date: 2026-03-01T15:26:16Z
+Creation Date: 2026-03-01T14:08:20Z
+Registrar Registration Expiration Date: 2027-03-01T23:59:59Z
+Registrar: GANDI SAS
+Registrar IANA ID: 81
+Registrar Abuse Contact Email: abuse@support.gandi.net
+Registrar Abuse Contact Phone: +33.170377661
+Reseller:
+Domain Status: clientTransferProhibited http://www.icann.org/epp#clientTransferProhibited
+Domain Status: serverTransferProhibited http://www.icann.org/epp#serverTransferProhibited
+Domain Status:
+Domain Status:
+Domain Status:
+Registry Registrant ID:
+Registrant Name: gugu gaga
+Registrant Organization: A Fake Company
+Registrant Street: No.404 Fake St.
+Registrant City: No have this city
+Registrant State/Province:
+Registrant Postal Code: 123
+Registrant Country: TW
+Registrant Phone: +886.900000000
+Registrant Phone Ext:
+Registrant Fax:
+Registrant Fax Ext:
+Registrant Email: gugugaga980925@gmail.com
+Registry Admin ID:
+Admin Name: gugu gaga
+Admin Organization: A Fake Company
+Admin Street: No.404 Fake St.
+Admin City: No have this city
+Admin State/Province:
+Admin Postal Code: 123
+Admin Country: TW
+Admin Phone: +886.900000000
+Admin Phone Ext:
+Admin Fax:
+Admin Fax Ext:
+Admin Email: gugugaga980925@gmail.com
+Registry Tech ID:
+Tech Name: gugu gaga
+Tech Organization: A Fake Company
+Tech Street: No.404 Fake St.
+Tech City: No have this city
+Tech State/Province:
+Tech Postal Code: 123
+Tech Country: TW
+Tech Phone: +886.900000000
+Tech Phone Ext:
+Tech Fax:
+Tech Fax Ext:
+Tech Email: gugugaga980925@gmail.com
+Name Server: ANITA.NS.CLOUDFLARE.COM
+Name Server: MICHAEL.NS.CLOUDFLARE.COM
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+Name Server:
+DNSSEC: Unsigned
+URL of the ICANN WHOIS Data Problem Reporting System: http://wdprs.internic.net/
+&gt;&gt;&gt; Last update of WHOIS database: 2026-03-09T09:10:52Z &lt;&lt;&lt;
+
+For more information on Whois status codes, please visit
+https://www.icann.org/epp
+
+Reseller Email:
+Reseller URL:
+
+Personal data access and use are governed by French law, any use for the purpose of unsolicited mass commercial advertising as well as any mass or automated inquiries (for any intent other than the registration or modification of a domain name) are strictly forbidden. Copy of whole or part of our database without Gandi's endorsement is strictly forbidden.
+A dispute over the ownership of a domain name may be subject to the alternate procedure established by the Registry in question or brought before the courts.
+For additional information, please contact us via the following form:
+ https://www.gandi.net/support/contacter/mail/</code></pre></figure>
+</details>
+<p>One thing in there is gugugaga980925@gmail.com<br><img src="https://hackmd.io/_uploads/BkGZJzhK-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>But it can't be about the Gmail itself<br>so drop the domain part and search for that instead<br><img src="https://hackmd.io/_uploads/HyRmyM2FWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Sure enough, something weird shows up<br>Open it and you'll see a scrambled QR code and a picture<br><img src="https://hackmd.io/_uploads/HJz_kfnFbg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Download them and try to piece it back together<br><img src="https://hackmd.io/_uploads/H1O4ZMhYbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Tried many times and it wouldn't scan<br><img src="https://hackmd.io/_uploads/HJQRVM3Fbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Later I asked PG and he said it scanned fine for him (????)<br>Anyway, I got the link in the end<br><img src="https://hackmd.io/_uploads/Bkn5IzhYZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>https://file.pg72.tw/share/xK0UUwmt<br>It's password-protected<br><img src="https://hackmd.io/_uploads/HyK4vzhYZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p>Back on IG, the bottom-most post says the password is the abbreviation of the school in the photo<br><img src="https://hackmd.io/_uploads/HyG1Pfhtbx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Let's ask an AI<br><img src="https://hackmd.io/_uploads/HyXxtfhtbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Hmm... I'll go look for clues on their IG instead<br>Hmm?<img src="https://hackmd.io/_uploads/B1GUKz3YWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>AHSNCCU</code>?<br>Could this be the password?!</p>
+<p><img src="https://hackmd.io/_uploads/SJgYtMhFWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>It actually is lol<br>Download the file<br>The contents are</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>0110/110/1010/1/0010/{/011/11111/011/_/001/_/000/11111/0100/0001/00011/100/_/011111/1/_</code></pre></figure>
+<p>I chose to hand it to an AI to decode<br><img src="https://hackmd.io/_uploads/ryDzqM2Fbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/r1l3f5MnYWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>OK, got the first part of the flag</p>
+<div class="callout callout-success">
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>PGCTF{W0W_U_S0LV3D_1T_</code></pre></figure>
+</div>
+<h2 id="part-2-2">Part 2<a class="anchor" href="#part-2-2" aria-label="連結到此段  Link to this section">#</a></h2>
+<p>Decode the SSTV at the end<br><img src="https://hackmd.io/_uploads/By_6iMnKbx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>and you get this</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>++++++++++[&gt;+&gt;+++&gt;+++++++&gt;++++++++++&lt;&lt;&lt;&lt;-]&gt;&gt;&gt;------------------..&gt;-----------------.--.&lt;..&gt;----------.+++++++++++.&lt;..&gt;+.----------.&lt;..&gt;--.++.&lt;..&gt;++++++++++.--.&lt;..&gt;++..&lt;..&gt;--------.+++++++++++.&lt;..&gt;---------------.++.&lt;..&gt;++++++++++.------------.&lt;..&gt;++++.+++++++++++.&lt;..&gt;---.++++++++++++++++++++++.&lt;..&gt;----------------------.+++++++++++++++++++++.&lt;..+++++++++++++++++++++++.+++++++++++.&lt;++++++++++++++++++++++..&gt;---.+++.&lt;..&gt;---------------.+++.&lt;..&gt;+++++++++..&lt;..&gt;.&lt;+++++++++++++.</code></pre></figure>
+<p>I just had an AI run it<br><img src="https://hackmd.io/_uploads/BJZqhMhtZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Feels like base64: <code>44SQ44GR44SI44GI44SQ44SS44KV44GI44SG44KV44Si44Sh44KV44SV44GJ44SS44SA</code><br><img src="https://hackmd.io/_uploads/SJk9aG2Ybx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Yes. Then I dug up what I put together back then<br>https://hackmd.io/@nihs-zackzheng/Hkc06f3Ybg<br>I think this final result is still encrypted<br>Let's check whether it's Caesar (only Caesar does a shift)<br><img src="https://hackmd.io/_uploads/rJ9aRzhFWg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>OK, stage two is out too</p>
+<div class="callout callout-success">
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>r3p0rt_0n_dc_w1th</code></pre></figure>
+</div>
+<p>Why not c3a0ce? Because it has to read continuously with the parts before and after</p>
+<h2 id="part-3-2">Part 3<a class="anchor" href="#part-3-2" aria-label="連結到此段  Link to this section">#</a></h2>
+<p>For this part I opened the wav in a hex viewer<br><img src="https://hackmd.io/_uploads/SJtGeX2tWl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>There's something odd at the end, so let me change the extension and extract it<br><img src="https://hackmd.io/_uploads/BkURgmnt-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>man! what can i say<br>And then, predictably, something went wrong<br><img src="https://hackmd.io/_uploads/SygdbmhKbl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/BkN_Z73YZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Now I don't have to crack the xlsx password (it originally had one); I just need the file names from the unzip to get the password for the download link<br>The password is <code>password</code><br><img src="https://hackmd.io/_uploads/HJEWGmnY-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Download it and open it<br><img src="https://hackmd.io/_uploads/SyIzGQ3Ybl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>This is the password for the archive inside the wav<br><img src="https://hackmd.io/_uploads/rkIwMXhF-l.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Opening it gives a link to an AI: <a href="https://gemini.google.com/gem/1mpG1EMZRX6dfyoUgumQZlcImO_mHZsWQ?usp=sharing<br>Let's" rel="noopener">https://gemini.google.com/gem/1mpG1EMZRX6dfyoUgumQZlcImO_mHZsWQ?usp=sharing<br>Let's</a> try to trick it into giving us what we want<br><img src="https://hackmd.io/_uploads/rJ6hfQhtZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>OK, tricked it into giving something weird: <code>YTLINK{x5W8qMbaiEQ}</code><br>Let's see where it leads<br><img src="https://hackmd.io/_uploads/r1oemm3Kbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><span class="embed"><iframe src="https://www.youtube.com/embed/x5W8qMbaiEQ?si=fKLNXcZCTT-XYx4X" title="YouTube video player" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></span></p>
+<p>Next up is watching the video<br>Just watching it doesn't reveal anything, so let's look for anything else<br>Download it first<br>There seems to be hidden text inside<br><img src="https://hackmd.io/_uploads/BJeyLXhKbx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/SyNEUQ2F-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><img src="https://hackmd.io/_uploads/SkjHI7htZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<hr>
+<p>Put together everything found<br>and it's</p>
+<div class="callout callout-success">
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>_scr33n_and_wp}</code></pre></figure>
+</div>
+<h2 id="combine-submit">Combine &amp; submit<a class="anchor" href="#combine-submit" aria-label="連結到此段  Link to this section">#</a></h2>
+<p>Combine everything<br>and you get <code>PGCTF{WOW_U_SOLV3D_1T_r3p0rt_0n_dc_w1th_scr33n_and_wp}</code><br>Submit it at ctf.pg72.tw<br><img src="https://hackmd.io/_uploads/HkTZvQnKWg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Submit!<br><img src="https://hackmd.io/_uploads/BypSw7ntZg.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Yay~</p>
+<h2 id="afterword-and-thanks">Afterword and thanks<a class="anchor" href="#afterword-and-thanks" aria-label="連結到此段  Link to this section">#</a></h2>
+<p>I only solved it yesterday, anyway<br><img src="https://hackmd.io/_uploads/B1DPvQnKZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>That's me<br>Thanks to PG, the author, for such a great challenge<br>Thanks to 草莓糖 (Strawberry Candy) for solving Part 2 with me the week before last<br>Thanks to Gemini for helping me decode and locate the images</p>
+<p>Finally, thanks to everyone who read this far. Here's one last base64</p>
+<figure class="code-block"><figcaption class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" data-copy><span class="i18n-zh" lang="zh-Hant">複製</span><span class="i18n-en" lang="en">Copy</span></button></figcaption><pre><code>Q1RGIDFzIG15IDFpdmUh</code></pre></figure>
+<p>And that's officially the end</p>
+</div>
     </div>
   </div>
   <nav class="wrap post-nav" aria-label="更多文章 More posts"><a class="post-nav-prev" href="2026-07-19-ais3-2026.html"><span class="post-nav-k"><span class="i18n-zh" lang="zh-Hant">較新</span><span class="i18n-en" lang="en">Newer</span></span><span class="post-nav-t"><span class="i18n-zh" lang="zh-Hant">AIS3 2026 紀錄&amp;心得</span><span class="i18n-en" lang="en">AIS3 2026: Notes and Reflections</span></span></a><a class="post-nav-next" href="2025-12-29-1day1ctf.html"><span class="post-nav-k"><span class="i18n-zh" lang="zh-Hant">較舊</span><span class="i18n-en" lang="en">Older</span></span><span class="post-nav-t"><span class="i18n-zh" lang="zh-Hant">一天一CTF</span><span class="i18n-en" lang="en">One CTF a Day</span></span></a></nav>

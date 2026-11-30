@@ -435,11 +435,23 @@ function countText(md) {
 
 function loadPosts() {
   if (!fs.existsSync(POSTS_DIR)) return { posts: [], drafts: 0 };
-  const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md')).sort();
+  // xxx.en.md 是 xxx.md 的英文版內文，不是獨立文章
+  const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md') && !f.endsWith('.en.md')).sort();
   const posts = [], seen = new Map();
   let drafts = 0;
   for (const f of files) {
-    const { data, body } = parseFrontmatter(fs.readFileSync(path.join(POSTS_DIR, f), 'utf8'), f);
+    const { data, body: zhBody } = parseFrontmatter(fs.readFileSync(path.join(POSTS_DIR, f), 'utf8'), f);
+    // 有同名的 .en.md 時，原文包進 :::zh、譯文包進 :::en，原檔不用動
+    const enFile = f.replace(/\.md$/, '.en.md');
+    const enPath = path.join(POSTS_DIR, enFile);
+    let body = zhBody, zhSrc, enSrc;
+    if (fs.existsSync(enPath)) {
+      if (/^:::\s*(zh|en)\s*$/m.test(zhBody)) throw new BuildError(`${f}：已經有 :::zh / :::en 區塊，不能再搭配 ${enFile}`);
+      const enBody = parseFrontmatter(fs.readFileSync(enPath, 'utf8'), enFile).body;
+      body = `:::zh\n${zhBody.trimEnd()}\n:::\n\n:::en\n${enBody.trimEnd()}\n:::\n`;
+      zhSrc = zhBody;
+      enSrc = enBody;
+    }
     if (!data.title) throw new BuildError(`${f}：缺少必填欄位 title`);
     const date = String(data.date || data.published || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date)))
@@ -455,8 +467,8 @@ function loadPosts() {
     const tags = Array.isArray(data.tags)
       ? data.tags.map(String)
       : data.tags ? String(data.tags).split(',').map((s) => s.trim()).filter(Boolean) : [];
-    const zhSrc = body.replace(/^:::\s*en\s*$[\s\S]*?^:::\s*$/gm, '');
-    const enSrc = body.replace(/^:::\s*zh\s*$[\s\S]*?^:::\s*$/gm, '');
+    zhSrc ??= body.replace(/^:::\s*en\s*$[\s\S]*?^:::\s*$/gm, '');
+    enSrc ??= body.replace(/^:::\s*zh\s*$[\s\S]*?^:::\s*$/gm, '');
     posts.push({
       file: f,
       slug,
