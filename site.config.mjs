@@ -146,14 +146,14 @@ export default {
       camps: [
         {
           title: { zh: 'AIS3 2026', en: 'AIS3 2026' },
-          detail: { zh: '新型態資安暑期課程 · 教育部指導，台科大等五校主辦', en: 'Advanced Information Security Summer School · Ministry of Education; hosted by NTUST and four other universities' },
+          detail: { zh: '新型態資安暑期課程 · 主辦：教育部跨領域資通訊安全人才培育計畫', en: 'Advanced Information Security Summer School · Organized by the MOE Cybersecurity Talent Program' },
           result: { zh: '參加', en: 'Participant' },
           year: '2026',
           url: 'blog/2026-07-19-ais3-2026.html',
         },
         {
           title: { zh: '一日資安體驗營 2026', en: 'One-Day Cybersecurity Camp 2026' },
-          detail: { zh: '台北場', en: 'Taipei' },
+          detail: { zh: '台北場 · AIS3 系列 · 主辦：教育部跨領域資通訊安全人才培育計畫', en: 'Taipei · Part of AIS3 · Organized by the MOE Cybersecurity Talent Program' },
           result: { zh: '參加', en: 'Participant' },
           year: '2026',
           url: '',
