@@ -153,7 +153,7 @@ export default {
         },
         {
           title: { zh: '一日資安體驗營 2026', en: 'One-Day Cybersecurity Camp 2026' },
-          detail: { zh: '台北場 · AIS3 系列 · 主辦：教育部跨領域資通訊安全人才培育計畫', en: 'Taipei · Part of AIS3 · Organized by the MOE Cybersecurity Talent Program' },
+          detail: { zh: '台北場 · AIS3 系列', en: 'Taipei · Part of AIS3' },
           result: { zh: '參加', en: 'Participant' },
           year: '2026',
           url: '',
