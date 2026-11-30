@@ -135,7 +135,7 @@ export default {
         },
         {
           title: { zh: 'CyberSpace', en: 'CyberSpace' },
-          detail: { zh: '', en: '' },
+          detail: { zh: '團隊：駭客幽靈', en: 'Team: 駭客幽靈 (Hacker Ghost)' },
           result: { zh: '第三名', en: '3rd place' },
           year: '',
         },
