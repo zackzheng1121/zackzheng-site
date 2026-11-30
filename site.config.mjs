@@ -31,7 +31,7 @@ export default {
     repo: 'zackzheng1121/zackzheng-site',
     repoId: 'R_kgDOWAWlGA',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOWAWlGM4DMTvV',
   },
 
   // 分類與標籤的英文顯示名稱。沒列到的會直接顯示原名。
