@@ -15,7 +15,9 @@ export default {
   github: 'https://github.com/zackzheng1121',
   githubHandle: 'zackzheng1121',
   // 想公開 email 再填，例如 'hi@example.com'。留空就不顯示。
-  email: '',
+  email: 'zackzheng.1121@gmail.com',
+  // Discord 使用者名稱。留空就不顯示；點一下會複製。
+  discord: 'zackzheng_online',
   // 其他連結，會出現在聯絡區塊與頁尾。
   links: [
     { label: { zh: '舊部落格', en: 'Previous blog' }, href: 'https://zack.siiway.org' },

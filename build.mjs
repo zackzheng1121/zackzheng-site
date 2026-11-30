@@ -502,6 +502,8 @@ const ICONS = {
   light: '<svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   dark: '<svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   arrow: '<svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  copy: '<svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+  check: '<svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
 function page({ root, active, title, titleEn, description, canonical, body }) {
@@ -754,6 +756,7 @@ function buildHome(posts) {
 
   const contactRows = [
     ['GitHub', config.github, config.githubHandle],
+    config.discord ? ['Discord', null, config.discord] : null,
     config.email ? ['Email', `mailto:${config.email}`, config.email] : null,
     ['RSS', 'feed.xml', 'feed.xml'],
     ...config.links.map((l) => [l.label, l.href, l.href.replace(/^https?:\/\//, '')]),
@@ -763,7 +766,10 @@ function buildHome(posts) {
     heading: hl({ lead: '聯絡。', rest: '慢慢回，但會回。' }, { lead: 'Contact.', rest: 'Slow to reply. But I do.' }),
     body: `<p class="section-lede">${tt(h.contact)}</p>
       <ul class="link-list">${contactRows
-        .map(([label, href, shown]) => `<li><a href="${esc(href)}"${/^https?:/.test(href) ? ' rel="noopener"' : ''}><span class="ll-label">${tt(label)}</span><span class="ll-value">${esc(shown)}</span>${ICONS.arrow}</a></li>`)
+        .map(([label, href, shown]) => href
+          ? `<li><a href="${esc(href)}"${/^https?:/.test(href) ? ' rel="noopener"' : ''}><span class="ll-label">${tt(label)}</span><span class="ll-value">${esc(shown)}</span>${ICONS.arrow}</a></li>`
+          // 沒有網址的（例如 Discord）：點一下複製
+          : `<li><button class="ll-copy" type="button" data-copy-text="${esc(shown)}" aria-label="${esc(`${label}: ${shown}`)}"><span class="ll-label">${tt(label)}</span><span class="ll-value">${esc(shown)}</span><span class="ll-icon">${ICONS.copy}${ICONS.check}</span><span class="ll-status" aria-live="polite"></span></button></li>`)
         .join('')}</ul>`,
   });
 

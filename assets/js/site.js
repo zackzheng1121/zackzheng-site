@@ -140,6 +140,35 @@
     });
   });
 
+  /* ---------- copy text (contact rows without a link) ---------- */
+  document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyText;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+        ta.remove();
+      }
+      if (!ok) return;
+      const zh = document.documentElement.getAttribute('data-lang') === 'zh';
+      btn.dataset.state = 'done';
+      const status = btn.querySelector('.ll-status');
+      if (status) status.textContent = zh ? '已複製' : 'Copied';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { delete btn.dataset.state; if (status) status.textContent = ''; }, 1600);
+    });
+  });
+
   /* ---------- toc active section ---------- */
   const tocLinks = [...document.querySelectorAll('.toc a')];
   if (tocLinks.length && 'IntersectionObserver' in window) {
