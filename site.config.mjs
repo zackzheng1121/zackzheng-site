@@ -153,7 +153,7 @@ export default {
         },
         {
           title: { zh: '一日資安體驗營 2026', en: 'One-Day Cybersecurity Camp 2026' },
-          detail: { zh: '台北場 · AIS3 系列', en: 'Taipei · Part of AIS3' },
+          detail: { zh: '台北場', en: 'Taipei' },
           result: { zh: '參加', en: 'Participant' },
           year: '2026',
           url: '',
