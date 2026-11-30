@@ -142,6 +142,16 @@ export default {
           year: '2025',
         },
       ],
+      // 營隊與活動。url 可以連到心得文章（站內用 'blog/xxx.html'），留空就不連。
+      camps: [
+        {
+          title: { zh: 'AIS3 2026', en: 'AIS3 2026' },
+          detail: { zh: '新型態資安暑期課程', en: 'Advanced Information Security Summer School' },
+          result: { zh: '參加', en: 'Participant' },
+          year: '2026',
+          url: 'blog/2026-07-19-ais3-2026.html',
+        },
+      ],
       certifications: [
         { title: { zh: '網路架設 丙級技術士', en: 'Network Installation, Level C' }, issuer: { zh: '勞動部', en: 'Ministry of Labor, Taiwan' } },
         { title: { zh: '工業電子 丙級技術士', en: 'Industrial Electronics, Level C' }, issuer: { zh: '勞動部', en: 'Ministry of Labor, Taiwan' } },

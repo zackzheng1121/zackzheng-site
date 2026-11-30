@@ -729,6 +729,11 @@ function buildHome(posts) {
         main: tt(c.title), sub: has(c.detail) ? tt(c.detail) : '',
         side: `<strong>${tt(c.result)}</strong>${c.year ? `<span class="rl-year">${esc(c.year)}</span>` : ''}`,
       })))}
+      ${group('營隊與活動', 'Camps & events', (A.camps || []).length, null, (A.camps || []).map((c) => row({
+        href: c.url ? (/^https?:/.test(c.url) ? c.url : `${root}${c.url}`) : '',
+        main: tt(c.title), sub: has(c.detail) ? tt(c.detail) : '',
+        side: `<strong>${tt(c.result)}</strong>${c.year ? `<span class="rl-year">${esc(c.year)}</span>` : ''}`,
+      })))}
       ${group('證照', 'Certifications', A.certifications.length, null, A.certifications.map((c) => row({
         main: tt(c.title), side: tt(c.issuer),
       })))}
