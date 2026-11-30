@@ -715,7 +715,7 @@ For additional information, please contact us via the following form:
 <p>我使用<a href="https://ctf.bugku.com/tool/vigenere" rel="noopener">ctf.bugku.com的解密工具</a>來解密<br><img src="https://hackmd.io/_uploads/rJKkVWqyWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>解密之後就有flag啦<br><img src="https://hackmd.io/_uploads/rJvHV-51Zx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <pre><code>picoCTF{D0NT_US3_V1G3N3R3_C1PH3R_d85729g7}</code></pre>
 <figure class="figure"><img src="https://hackmd.io/_uploads/Hk084W91Wx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
-<h2 id="day4-2025116-picoctf-vigenere-2">Day4 2025/11/6-picoCTF Vigenere</h2>
+<h2 id="day4-2025116-picoctf-readmycert">Day4 2025/11/6-picoCTF ReadMyCert</h2>
 <blockquote>
 <p>忽然又想多做一個</p>
 </blockquote>
@@ -1421,7 +1421,7 @@ Congrats! You've completed the scavenger hunt! Part 5: _9588550}</code></pre>
 <p>Then piece the flag together in the order the parts appear<br>Get The Flag!</p>
 <pre><code>picoCTF{us3_y0urlinux_sk1lls_cedfa5fb}</code></pre>
 <figure class="figure"><img src="https://hackmd.io/_uploads/HyV29y9JZx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
-<h2 id="day4-2025116-picoctf-vigenere-3">Day4 2025/11/6-picoCTF Vigenere</h2>
+<h2 id="day4-2025116-picoctf-vigenere-2">Day4 2025/11/6-picoCTF Vigenere</h2>
 <blockquote>
 <p>Suddenly felt like doing one more</p>
 </blockquote>
@@ -1431,7 +1431,7 @@ Congrats! You've completed the scavenger hunt! Part 5: _9588550}</code></pre>
 <p>I used <a href="https://ctf.bugku.com/tool/vigenere" rel="noopener">the decryption tool on ctf.bugku.com</a><br><img src="https://hackmd.io/_uploads/rJKkVWqyWx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>After decrypting, there's the flag<br><img src="https://hackmd.io/_uploads/rJvHV-51Zx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <pre><code>picoCTF{D0NT_US3_V1G3N3R3_C1PH3R_d85729g7}</code></pre>
 <figure class="figure"><img src="https://hackmd.io/_uploads/Hk084W91Wx.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
-<h2 id="day4-2025116-picoctf-vigenere-4">Day4 2025/11/6-picoCTF Vigenere</h2>
+<h2 id="day4-2025116-picoctf-readmycert-2">Day4 2025/11/6-picoCTF ReadMyCert</h2>
 <blockquote>
 <p>Suddenly felt like doing yet another one</p>
 </blockquote>
@@ -1454,11 +1454,11 @@ yb6gX4erugCu61T5tyD80hgsNBjaqyIdy/whRfC/Pmn3QHmdkqB5ZCPezwb2OLm4
 5RDGv3WOB5q0BofoUGhVq757QE8qhL3oTvV2WlLoi3YWaZkJMCeR3vnH92cKC1Ov
 FxdQuLOH8GMvl7U=
 -----END CERTIFICATE REQUEST-----</code></pre>
-<p>First let's learn <a href="https://www.ssl.com/faqs/what-is-a-certificate-signing-request/" rel="noopener">what a CSR is</a><br>I found <a href="https://www.ssl.com/online-csr-and-certificate-decoder/" rel="noopener">this tool</a> online<br>Just paste the CSR content in and press the green button<br><img src="https://hackmd.io/_uploads/B1srq-5yWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>The flag is in the <code>Common Name</code> field</p>
+<p>First let's learn <a href="https://www.ssl.com/zh-TW/%E5%B8%B8%E8%A6%8B%E5%95%8F%E9%A1%8C/%E4%BB%80%E9%BA%BC%E6%98%AF%E4%BC%81%E6%A5%AD%E7%A4%BE%E6%9C%83%E8%B2%AC%E4%BB%BB/" rel="noopener">what a CSR is</a><br>I found <a href="https://www.ssl.com/zh-TW/csr%E8%A7%A3%E7%A2%BC%E5%99%A8/" rel="noopener">this tool</a> online<br>Just paste the CSR content in and press the green button<br><img src="https://hackmd.io/_uploads/B1srq-5yWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>The flag is in the <code>Common Name</code> field</p>
 <pre><code>picoCTF{read_mycert_5aeb0d4f}</code></pre>
 <figure class="figure"><img src="https://hackmd.io/_uploads/r1uC9-9kWe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
 <h2 id="day5-2025117-picoctf-morse-code-2">Day5 2025/11/7-picoCTF morse-code</h2>
-<p><img src="https://hackmd.io/_uploads/B1akMMiyZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>The <a href="https://artifacts.picoctf.net/c/79/morse_chal.wav" rel="noopener">file</a> is an audio file<br>I threw it straight into <a href="https://morsecodegenerator.org/morse-audio-translator" rel="noopener">https://morsecodegenerator.org/morse-audio-translator</a> to decode<br><img src="https://hackmd.io/_uploads/ryftNGjyZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Then make everything lowercase and join the words with _<br><code>picoCTF{wh47_h47h_90d_w20u9h7}</code><br><img src="https://hackmd.io/_uploads/rJCHHGsyZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
+<p><img src="https://hackmd.io/_uploads/B1akMMiyZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>The <a href="https://artifacts.picoctf.net/c/79/morse_chal.wav" rel="noopener">file</a> is an audio file<br>I threw it straight into <a href="https://morsecodegenerator.org/tw/morse-audio-translator" rel="noopener">https://morsecodegenerator.org/tw/morse-audio-translator</a> to decode<br><img src="https://hackmd.io/_uploads/ryftNGjyZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>Then make everything lowercase and join the words with _<br><code>picoCTF{wh47_h47h_90d_w20u9h7}</code><br><img src="https://hackmd.io/_uploads/rJCHHGsyZe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <h2 id="day6-2025118-picoctf-caesar-2">Day6 2025/11/8-picoCTF caesar</h2>
 <p><img src="https://hackmd.io/_uploads/Hy00HnnJZl.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>data.enc</code>:</p>
 <pre><code>picoCTF{mbyccsxqdrobelsmyxigfknnoo}</code></pre>
@@ -1502,7 +1502,7 @@ FxdQuLOH8GMvl7U=
 <p>This counts as a CTF too...</p>
 </blockquote>
 <h2 id="day-12-20251219-picoctf-information">Day 12 2025/12/19 picoCTF information</h2>
-<p><img src="https://hackmd.io/_uploads/BJTVPPz7-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>cat.jpg</code>:<br><img src="https://hackmd.io/_uploads/SJOiPDfQZl.jpg" alt="cat" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>At first I looked through it with a hex tool (thinking it might be hidden in the hex), but nothing<br>Then I checked the metadata with <a href="https://online-metadata.com/" rel="noopener">Online-Metadata</a> and found something weird...</p>
+<p><img src="https://hackmd.io/_uploads/BJTVPPz7-g.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br><code>cat.jpg</code>:<br><img src="https://hackmd.io/_uploads/SJOiPDfQZl.jpg" alt="cat" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>At first I looked through it with a hex tool (thinking it might be hidden in the hex), but nothing<br>Then I checked the metadata with <a href="https://online-metadata.com/zh" rel="noopener">Online-Metadata</a> and found something weird...</p>
 <p><img src="https://hackmd.io/_uploads/H1c7_vMQbe.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>This looks like Base64 (going by picoCTF's <del>habits</del>), but it's missing the telltale == :cry:<br>Let's try it anyway<br><img src="https://hackmd.io/_uploads/Hy8O_wG7-x.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"><br>It is!<br>Yay, got the flag</p>
 <pre><code>picoCTF{the_m3tadata_1s_modified}</code></pre>
 <figure class="figure"><img src="https://hackmd.io/_uploads/B1TcOwMQ-e.png" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></figure>
@@ -1908,7 +1908,7 @@ else:
 <p><code>flag.png</code>:</p>
 <p><img width="821" height="548" src="https://github.com/user-attachments/assets/d97c3c4b-e26e-4c80-8b50-65d8a2b2d5e2" alt="flag" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <p>It's encoded with international maritime signal flags</p>
-<p>Source: <a href="https://en.wikipedia.org/wiki/International_maritime_signal_flags" rel="noopener">International maritime signal flags - Wikipedia</a></p>
+<p>Source: <a href="https://zh.wikipedia.org/zh-tw/%E5%9C%8B%E9%9A%9B%E4%BF%A1%E8%99%9F%E6%97%97#%E5%AD%97%E6%AF%8D%E6%97%97%E8%99%9F" rel="noopener">International maritime signal flags - Wikipedia</a></p>
 <p><img width="418" height="838" src="https://github.com/user-attachments/assets/24d0abac-4527-4ba3-a854-9f16f3cf2e5a" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <p>Here's what I decoded:</p>
 <p><img width="269" height="91" src="https://github.com/user-attachments/assets/c6db9e09-3f2a-4db9-9b15-bdc60d66b24b" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
@@ -1992,7 +1992,7 @@ else:
 <p>Then open <code>mycss.css</code>:<br>and the second part of the flag should show up: <code>/* CSS makes the page look nice, and yes, it also has part of the flag. Here's part 2: h4ts_4_l0 */</code></p>
 <p><img width="348" height="102" src="https://github.com/user-attachments/assets/f76f841a-f609-4321-b7b1-961527afe873" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <p>What about the third? Remember <code>/* How can I keep Google from indexing my website? */</code> in <code>myjs.js</code>?</p>
-<p>I tried running the curl command from the &quot;download your robots.txt file&quot; step in <a href="https://developers.google.com/crawling/docs/robots-txt/submit-updated-robots-txt#refresh-googles-robots.txt-cache" rel="noopener">Google for Developers - Update your robots.txt file</a>:</p>
+<p>I tried running the curl command from the &quot;download your robots.txt file&quot; step in <a href="https://developers.google.com/crawling/docs/robots-txt/submit-updated-robots-txt?hl=zh-tw#refresh-googles-robots.txt-cache" rel="noopener">Google for Developers - Update your robots.txt file</a>:</p>
 <pre><code class="language-bash">curl https://example.com/robots.txt -o robots.txt</code></pre>
 <p><img width="1345" height="465" src="https://github.com/user-attachments/assets/1613c873-e6b3-4d59-aa60-0dfedea1a117" alt="image" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')"></p>
 <p>And the result....</p>
