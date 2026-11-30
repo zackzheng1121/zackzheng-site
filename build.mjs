@@ -576,6 +576,8 @@ ${body}
       <p class="footer-h">${t('其他地方', 'Elsewhere')}</p>
       <ul>
         <li><a href="${esc(config.github)}" rel="noopener">GitHub</a></li>
+        ${config.discord ? `<li><button class="foot-copy" type="button" data-copy-text="${esc(config.discord)}" title="${esc(config.discord)}" aria-label="${esc(`Discord: ${config.discord}`)}"><span class="fc-idle">Discord</span><span class="fc-done">${t('已複製帳號', 'Username copied')}</span><span class="ll-status" aria-live="polite"></span></button></li>` : ''}
+        ${config.email ? `<li><a href="mailto:${esc(config.email)}">Email</a></li>` : ''}
         ${extra}
       </ul>
     </div>

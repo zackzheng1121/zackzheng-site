@@ -560,6 +560,10 @@ img.is-broken { display: none !important; }
 .site-footer li { margin: 0 0 8px; }
 .site-footer li a { font-size: var(--step--1); color: var(--fg-2); text-decoration: none; }
 .site-footer li a:hover { color: var(--fg); text-decoration: underline; }
+.foot-copy { margin: 0; padding: 0; background: none; border: 0; font: inherit; font-size: var(--step--1); color: var(--fg-2); cursor: pointer; position: relative; }
+.foot-copy:hover .fc-idle { color: var(--fg); text-decoration: underline; }
+.foot-copy .fc-done, .foot-copy[data-state="done"] .fc-idle { display: none; }
+.foot-copy[data-state="done"] .fc-done { display: inline; color: var(--accent); }
 .theme-switch {
   display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-2); border-radius: 999px;
 }
