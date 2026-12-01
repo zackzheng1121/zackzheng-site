@@ -59,8 +59,9 @@ export default {
     },
     // 「重新定義 ___」句式：lead 正常色，rest 淡色。
     title: {
-      zh: { lead: '重新定義', rest: '紀錄。' },
-      en: { lead: 'Redefining', rest: 'the record.' },
+      // words：rest 會用打字效果輪流換成這些詞（第一個是沒有 JS 時顯示的）。不想要動畫就刪掉 words。
+      zh: { lead: '重新定義', rest: '紀錄。', words: ['紀錄。', '解題。', '拆解。', '資安。', '學習。', '好奇心。', '遊戲。'] },
+      en: { lead: 'Redefining', rest: 'the record.', words: ['the record.', 'the solve.', 'the breakdown.', 'security.', 'learning.', 'curiosity.', 'the game.'] },
     },
     lede: {
       zh: '我在這裡寫下解題、拆解與製作的過程。網路安全為主。偶爾是工具與遊戲。',

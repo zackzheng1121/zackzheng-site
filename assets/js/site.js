@@ -140,6 +140,35 @@
     });
   });
 
+  /* ---------- typewriter (hero title) ---------- */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.tw[data-words]').forEach((el) => {
+      let words;
+      try { words = JSON.parse(el.dataset.words); } catch (e) { return; }
+      const out = el.querySelector('.tw-text');
+      if (!out || !Array.isArray(words) || words.length < 2) return;
+      el.classList.add('tw-on');
+      const chars = (s) => [...s];
+      let i = 0;
+      let shown = chars(words[0]);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      (async function loop() {
+        for (;;) {
+          await wait(2200);
+          while (shown.length) { shown.pop(); out.textContent = shown.join(''); await wait(45); }
+          i = (i + 1) % words.length;
+          await wait(320);
+          const next = chars(words[i]);
+          while (shown.length < next.length) {
+            shown.push(next[shown.length]);
+            out.textContent = shown.join('');
+            await wait(85 + Math.random() * 70);
+          }
+        }
+      })();
+    });
+  }
+
   /* ---------- comments (giscus) ---------- */
   const mount = document.querySelector('.giscus-mount');
   if (mount) {

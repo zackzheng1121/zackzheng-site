@@ -41,10 +41,22 @@ const tt = (o) => (typeof o === 'string' ? esc(o) : t(esc(o.zh), esc(o.en)));
 // 「lead + 淡色 rest」雙段標題。rest 用襯線體；中文字收集起來，只向 Google Fonts 要這些字。
 const serifGlyphs = new Set();
 function hl(zh, en) {
-  for (const ch of zh.rest) serifGlyphs.add(ch);
+  for (const ch of [zh.rest, ...(zh.words || [])].join('')) serifGlyphs.add(ch);
   const one = (o, lang) =>
-    `<span class="i18n-${lang}" lang="${lang === 'zh' ? 'zh-Hant' : 'en'}"><span class="hl-lead">${esc(o.lead)}</span>${lang === 'en' ? ' ' : ''}<span class="hl-rest">${esc(o.rest)}</span></span>`;
+    `<span class="i18n-${lang}" lang="${lang === 'zh' ? 'zh-Hant' : 'en'}"><span class="hl-lead">${esc(o.lead)}</span>${lang === 'en' ? ' ' : ''}${restHtml(o)}</span>`;
   return one(zh, 'zh') + one(en, 'en');
+}
+// rest 有 words 時輸出打字效果的結構：
+// sizer 放最長的詞（隱形）撐住寬度，打字時標題不會跳動；螢幕閱讀器只念固定的第一個詞。
+function restHtml(o) {
+  const words = Array.isArray(o.words) ? o.words.map(String).filter(Boolean) : [];
+  if (words.length < 2) return `<span class="hl-rest">${esc(o.rest)}</span>`;
+  const first = o.rest || words[0];
+  const longest = words.reduce((a, b) => ([...b].length > [...a].length ? b : a), first);
+  return `<span class="hl-rest tw" data-words="${esc(JSON.stringify(words))}">` +
+    `<span class="tw-sizer" aria-hidden="true">${esc(longest)}</span>` +
+    `<span class="tw-text" aria-hidden="true">${esc(first)}</span>` +
+    `<span class="tw-sr">${esc(first)}</span></span>`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

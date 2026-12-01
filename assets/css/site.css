@@ -148,6 +148,17 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 html[data-lang="zh"] .display,
 html[data-lang="zh"] .h2 { letter-spacing: -.01em; line-height: 1.12; }
 html[data-lang="zh"] .hl-rest { letter-spacing: 0; }
+/* 打字效果：sizer 與 text 疊在同一格，寬度固定為最長的詞 */
+.tw { display: inline-grid; }
+.tw-sizer, .tw-text { grid-area: 1 / 1; white-space: nowrap; }
+.tw-sizer { visibility: hidden; }
+.tw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tw-on .tw-text::after, .tw-on .tw-sizer::after {
+  content: ""; display: inline-block; width: .06em; height: .82em; margin-left: .06em;
+  vertical-align: -.06em; background: currentColor;
+}
+.tw-on .tw-text::after { animation: tw-blink 1s steps(1) infinite; }
+@keyframes tw-blink { 50% { opacity: 0; } }
 
 .eyebrow, .annot, .post-meta, .footer-h, .filters-label, .card-num, .code-lang, .toc-h {
   font-family: var(--font-mono);
