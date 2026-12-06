@@ -132,6 +132,9 @@ zackzheng-site/
 ├── archive.html        彙整（產生）
 ├── blog/               blog 首頁 + 每篇文章（產生，每次建置會整個重建）
 ├── feed.xml            RSS（產生）
+├── 404.html            找不到頁面，也負責把舊網址轉走（產生）
+├── CNAME               自訂網域，取自 site.config.mjs 的 url（產生）
+├── zackzheng-site/     舊路徑 /zackzheng-site/ 的轉址頁（產生，由 movedFrom 控制）
 ├── build.mjs           產生器
 ├── site.config.mjs     名稱、網址、連結、主頁文案
 ├── content/posts/*.md  文章來源

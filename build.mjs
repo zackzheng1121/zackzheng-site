@@ -972,6 +972,63 @@ function write(rel, content) {
   return rel;
 }
 
+// GitHub Pages 用的附加檔：CNAME（自訂網域）、404.html、舊路徑的轉址頁
+function buildHosting(rels) {
+  const out = [];
+  const host = SITE_URL ? new URL(SITE_URL).hostname : '';
+  if (host && !host.endsWith('github.io') && new URL(SITE_URL).pathname === '/') out.push(write('CNAME', `${host}\n`));
+
+  const moved = String(config.movedFrom || '').replace(/^\/*|\/*$/g, '');
+  const oldBlog = String(config.oldBlog || '').replace(/\/+$/, '');
+  if (moved) {
+    fs.rmSync(path.join(ROOT, moved), { recursive: true, force: true });
+    for (const rel of rels) {
+      const to = `/${rel.replace(/(^|\/)index\.html$/, '$1')}`;
+      out.push(write(`${moved}/${rel}`, redirectPage(to)));
+    }
+    // RSS 閱讀器不會跟 meta 轉址，舊的 feed 網址直接放一份一樣的
+    fs.copyFileSync(path.join(ROOT, 'feed.xml'), path.join(ROOT, moved, 'feed.xml'));
+    out.push(`${moved}/feed.xml`);
+  }
+
+  return out;
+}
+
+// 404：舊網址先轉走（以前的路徑、舊部落格的文章），其他才顯示找不到
+function build404() {
+  const moved = String(config.movedFrom || '').replace(/^\/*|\/*$/g, '');
+  const oldBlog = String(config.oldBlog || '').replace(/\/+$/, '');
+  const rules = JSON.stringify({ moved: moved ? `/${moved}/` : '', oldBlog, oldPaths: ['posts/', 'about', 'archive/', 'page/', 'rss.xml', 'tags/', 'categories/'] });
+  const body = `<section class="page-head">
+  <div class="wrap">
+    <p class="annot"><span class="annot-num">404</span> / Not found <span class="annot-sub-inline">找不到</span></p>
+    <h1 class="display display-sm">${hl({ lead: '找不到這頁。', rest: '可能搬家了。' }, { lead: 'Page not found.', rest: 'It may have moved.' })}</h1>
+    <p class="lede"><a href="/index.html">${t('回首頁', 'Back home')}</a> · <a href="/blog/index.html">${t('所有文章', 'All posts')}</a></p>
+  </div>
+</section>
+<script>(function(){var r=${rules},p=location.pathname,s=location.search+location.hash;
+if(r.moved&&p.indexOf(r.moved)===0){location.replace('/'+p.slice(r.moved.length)+s);return}
+if(r.oldBlog){var q=decodeURIComponent(p).slice(1);for(var i=0;i<r.oldPaths.length;i++){if(q.indexOf(r.oldPaths[i])===0){location.replace(r.oldBlog+p+s);return}}}})();</script>`;
+  return page({ root: '/', active: '', title: '找不到頁面', titleEn: 'Page not found', description: '', canonical: '', body });
+}
+
+function redirectPage(to) {
+  const abs = `${SITE_URL}${to}`;
+  return `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>已搬家 · Moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${esc(abs)}">
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+<script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script>
+</head>
+<body><p>這頁搬到 <a href="${esc(to)}">${esc(abs)}</a>。 This page moved to <a href="${esc(to)}">${esc(abs)}</a>.</p></body>
+</html>
+`;
+}
+
 function main() {
   const t0 = Date.now();
   const { posts, drafts } = loadPosts();
@@ -983,11 +1040,13 @@ function main() {
     ['archive.html', buildArchive(posts)],
     ['blog/index.html', buildBlogIndex(posts)],
     ...posts.map((p, k) => [`blog/${p.slug}.html`, buildPost(p, posts[k - 1], posts[k + 1])]),
+    ['404.html', build404()],
   ];
   const glyphs = [...serifGlyphs].filter((c) => CJK.test(c)).sort().join('');
   const serifUrl = `https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&display=swap&text=${encodeURIComponent(glyphs)}`;
   const out = pages.map(([rel, html]) => write(rel, html.replace('@@SERIF_TC@@', esc(serifUrl))));
   out.push(write('feed.xml', buildFeed(posts)));
+  out.push(...buildHosting(pages.map(([rel]) => rel).filter((rel) => rel !== '404.html')));
   for (const w of warnings) console.warn(`  ! ${w}`);
   console.log(`✓ ${out.length} 個檔案，${posts.length} 篇文章${drafts ? `（略過 ${drafts} 篇草稿，加 --drafts 可預覽）` : ''}，${Date.now() - t0} ms`);
   for (const f of out) console.log(`  ${f}`);
