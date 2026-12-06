@@ -7,7 +7,7 @@ export default {
   // 網站以前放的路徑。這底下的舊網址會自動轉到新網址，舊連結才不會壞。留空就不產生。
   movedFrom: '/zackzheng-site',
   // 舊部落格搬到的位置。它以前的網址（/posts/…、/about/ 等）會轉過去。
-  oldBlog: 'https://zackzheng1121.github.io',
+  oldBlog: 'https://zackzheng1121.github.io/zackzheng1121-fwari',
 
   name: 'Zack Zheng',
   author: 'Zack Zheng',
@@ -24,7 +24,7 @@ export default {
   discord: 'zackzheng_online',
   // 其他連結，會出現在聯絡區塊與頁尾。
   links: [
-    { label: { zh: '舊部落格', en: 'Previous blog' }, href: 'https://zackzheng1121.github.io' },
+    { label: { zh: '舊部落格', en: 'Previous blog' }, href: 'https://zackzheng1121.github.io/zackzheng1121-fwari/' },
   ],
 
   since: 2025,
