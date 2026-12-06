@@ -410,6 +410,18 @@ html:not([data-theme-pref]) .icon-btn .i-system { display: block; }
 
 /* ---------- post ---------- */
 .post-head { padding-block: clamp(48px, 8vw, 104px) clamp(40px, 6vw, 64px); }
+/* 文章頂部淡化背景圖 */
+.post { position: relative; isolation: isolate; }
+.post-hero {
+  position: absolute; inset: 0 0 auto; z-index: -1; height: clamp(360px, 62vh, 620px);
+  overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
+}
+.post-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; opacity: var(--hero-opacity); filter: saturate(.75) blur(1.5px); transform: scale(1.03); }
+:root { --hero-opacity: .2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hero-opacity: .16; } }
+:root[data-theme="dark"] { --hero-opacity: .16; }
 .back {
   display: inline-flex; gap: 6px; margin-bottom: clamp(32px, 5vw, 56px);
   font-size: var(--step--1); color: var(--fg-3); text-decoration: none;
@@ -522,9 +534,6 @@ html:not([data-theme-pref]) .icon-btn .i-system { display: block; }
 .prose .embed { display: block; position: relative; aspect-ratio: 16 / 9; margin: 0 0 1.25em; border-radius: 12px; overflow: hidden; background: var(--bg-1); }
 .prose .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-.post-cover { margin: clamp(32px, 5vw, 56px) 0 0; }
-.post-cover img { display: block; width: 100%; max-height: 560px; object-fit: cover; border-radius: var(--radius); background: var(--bg-1); }
-.post-cover:has(img.is-broken) { display: none; }
 
 .prose :not(pre) > code {
   padding: .12em .38em; border-radius: 6px; background: var(--bg-1); border: 1px solid var(--line);

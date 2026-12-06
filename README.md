@@ -45,7 +45,7 @@ python3 -m http.server 4321       # 預覽：http://localhost:4321
 | `lang` | 否 | 內文語言 `zh`（預設）或 `en`；介面語言不同時會顯示一行提示 |
 | `slug` | 否 | 覆蓋網址，預設是檔名 |
 | `draft` | 否 | `true` 時不發布；`node build.mjs --drafts` 可在本機預覽 |
-| `cover` | 否 | 封面圖網址，顯示在文章頁標題下方 |
+| `cover` | 否 | 封面圖，淡淡地鋪在文章頁標題後面；沒寫就用 `site.config.mjs` 的 `defaultCover` |
 | `breaks` | 否 | `true` 時每個換行都變成真的換行（HackMD 寫法）；預設是同一段落的行會接在一起 |
 
 從 Fuwari 搬來的文章可以直接沿用 `published`、`description`、`image`，

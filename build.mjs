@@ -882,6 +882,15 @@ function commentsHtml(p, toc) {
   </div>`;
 }
 
+// 文章頂部的淡化背景圖：有 cover 用 cover，沒有就用 defaultCover
+function postHero(p, ctx) {
+  const src = p.cover || config.defaultCover || '';
+  if (!src) return '';
+  const r = resolveSrc(src, ctx);
+  if (!r.ok) { warnings.push(`${p.file}：找不到封面 ${src}`); return ''; }
+  return `<div class="post-hero" aria-hidden="true"><img src="${esc(r.href)}" alt="" decoding="async" fetchpriority="high" onerror="this.parentNode.remove()"></div>`;
+}
+
 function buildPost(p, prev, next) {
   const root = '../';
   const ctx = { root, file: p.file, ids: new Set(), toc: [], lang: null, feed: false, breaks: p.breaks };
@@ -902,13 +911,13 @@ function buildPost(p, prev, next) {
     : '<span></span>';
   const summary = p.summary || p.summaryEn;
   const body = `<article class="post">
+  ${postHero(p, ctx)}
   <header class="post-head wrap">
     <a class="back" href="index.html"><span aria-hidden="true">←</span> ${t('所有文章', 'All posts')}</a>
     <p class="post-meta">${postMeta(p, root)}</p>
     <h1 class="display display-post">${t(esc(p.title), esc(p.titleEn))}</h1>
     ${summary ? `<p class="lede">${t(esc(p.summary || p.summaryEn), esc(p.summaryEn || p.summary))}</p>` : ''}
     ${tagList(p, root)}
-    ${p.cover ? `<figure class="post-cover">${imageHtml('', esc(p.cover), '', ctx)}</figure>` : ''}
   </header>
   <div class="wrap post-grid${toc ? '' : ' no-toc'}">
     ${toc ? `<aside class="post-aside">${toc}</aside>` : ''}
