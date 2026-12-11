@@ -1013,6 +1013,7 @@ function build404() {
     <p class="annot"><span class="annot-num">404</span> / Not found <span class="annot-sub-inline">找不到</span></p>
     <h1 class="display display-sm">${hl({ lead: '找不到這頁。', rest: '可能搬家了。' }, { lead: 'Page not found.', rest: 'It may have moved.' })}</h1>
     <p class="lede"><a href="/index.html">${t('回首頁', 'Back home')}</a> · <a href="/blog/index.html">${t('所有文章', 'All posts')}</a></p>
+    <img src="https://http.cat/404" alt="HTTP 404 Not Found" loading="lazy" decoding="async" style="display:block;width:100%;max-width:500px;height:auto;margin:2rem auto 0;border-radius:12px">
   </div>
 </section>
 <script>(function(){var r=${rules},p=location.pathname,s=location.search+location.hash;
