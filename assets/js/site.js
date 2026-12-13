@@ -19,6 +19,9 @@
     document.querySelectorAll('[data-lang-toggle]').forEach((b) => {
       b.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切換為中文');
     });
+    document.querySelectorAll('[data-placeholder-zh]').forEach((el) => {
+      el.placeholder = lang === 'zh' ? el.dataset.placeholderZh : (el.dataset.placeholderEn || el.dataset.placeholderZh);
+    });
     if (persist) store.set('lang', lang);
   }
   setLang(d.dataset.lang, false);
@@ -61,12 +64,14 @@
     if (e.key === 'theme') setTheme(e.newValue, false);
   });
 
-  /* ---------- filters (category / tag) ---------- */
+  /* ---------- filters (category / tag / search) ---------- */
   document.querySelectorAll('[data-filter]').forEach((root) => {
     const items = [...root.querySelectorAll('[data-item]')];
     const groups = [...root.querySelectorAll('[data-group]')];
     const buttons = [...root.querySelectorAll('[data-filter-key]')];
+    const search = root.querySelector('[data-search]');
     const empty = root.querySelector('[data-empty]');
+    let curKey = null, curVal = null;
 
     function apply(key, val, push) {
       // 頁面上不存在這個篩選值時，退回「全部」
@@ -74,9 +79,14 @@
         const hasItem = items.some((it) => match(it, key, val));
         if (!hasItem) { key = null; val = null; }
       }
+      curKey = key;
+      curVal = val;
+      const query = (search?.value || '').trim().toLowerCase();
       let shown = 0;
       items.forEach((it) => {
-        const ok = !key || match(it, key, val);
+        const okFilter = !key || match(it, key, val);
+        const okQuery = !query || (it.textContent || '').toLowerCase().includes(query);
+        const ok = okFilter && okQuery;
         it.hidden = !ok;
         if (ok) shown++;
       });
@@ -104,6 +114,7 @@
       if (k === 'all' || b.getAttribute('aria-pressed') === 'true') apply(null, null, true);
       else apply(k, b.dataset.filterValue, true);
     }));
+    if (search) search.addEventListener('input', () => apply(curKey, curVal, false));
     const q = new URLSearchParams(location.search);
     if (q.get('category')) apply('category', q.get('category'));
     else if (q.get('tag')) apply('tag', q.get('tag'));
@@ -241,6 +252,7 @@
   });
 
   /* ---------- toc active section ---------- */
+  const tocEl = document.querySelector('.toc');
   const tocLinks = [...document.querySelectorAll('.toc a')];
   if (tocLinks.length && 'IntersectionObserver' in window) {
     const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
@@ -251,8 +263,67 @@
       const first = heads.find((h) => visible.has(h) && h.offsetParent !== null);
       if (!first) return;
       tocLinks.forEach((a) => a.classList.remove('is-active'));
-      byId.get(first.id)?.classList.add('is-active');
+      const active = byId.get(first.id);
+      if (active) {
+        active.classList.add('is-active');
+        if (tocEl && tocEl.scrollHeight > tocEl.clientHeight) {
+          const top = active.offsetTop - tocEl.clientHeight * 0.4;
+          tocEl.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+        }
+      }
     }, { rootMargin: '-80px 0px -65% 0px' });
     heads.forEach((h) => io.observe(h));
   }
+
+  document.querySelectorAll('.toc-mobile a').forEach((a) => {
+    a.addEventListener('click', () => {
+      const det = a.closest('details');
+      if (det) det.open = false;
+    });
+  });
+
+  /* ---------- image lightbox ---------- */
+  const proseImgs = [...document.querySelectorAll('.prose img')];
+  if (proseImgs.length) {
+    const lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.hidden = true;
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = '<button class="lightbox-close" type="button" aria-label="關閉 Close">×</button><img alt="">';
+    const lbImg = lb.querySelector('img');
+    const closeLb = () => { lb.hidden = true; lbImg.removeAttribute('src'); };
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('lightbox-close')) closeLb(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+    document.body.appendChild(lb);
+    proseImgs.forEach((img) => {
+      img.addEventListener('click', () => {
+        if (img.classList.contains('is-broken')) return;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || '';
+        lb.hidden = false;
+      });
+    });
+  }
+
+  /* ---------- back to top ---------- */
+  const toTop = document.createElement('button');
+  toTop.type = 'button';
+  toTop.className = 'to-top';
+  toTop.setAttribute('aria-label', '回到頂部 / Back to top');
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  toTop.addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+  document.body.appendChild(toTop);
+  let ticking = false;
+  const syncTop = () => {
+    toTop.classList.toggle('is-shown', window.scrollY > 560);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(syncTop); }
+  }, { passive: true });
+  syncTop();
 })();

@@ -251,10 +251,81 @@ function inline(src, ctx) {
   return s.replace(/\u0001/g, '<br>');
 }
 
+// 輕量建置期語法高亮（零外部相依，單次掃描避免重複取代）
+const HL_LANGS = {
+  py: {
+    com: /#[^\n]*/,
+    str: /(?:\b[rRbBfFuU]{0,2})(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/,
+    kw: /\b(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\b/,
+    type: /\b(?:int|str|bytes|bytearray|list|dict|set|tuple|bool|float|object|Exception|print|len|range|open|hex|chr|ord|bytes\.fromhex)\b/,
+  },
+  sh: {
+    com: /#[^\n]*/,
+    str: /"(?:\\.|[^"\\])*"|'[^']*'/,
+    kw: /\b(?:if|then|else|elif|fi|for|in|do|done|while|case|esac|function|return|export|local|echo|sudo|cat|grep|awk|sed|curl|python3?|nc|ssh|chmod|cd|ls|find|strings|file|objdump|gdb|sha256sum|base64|xxd)\b/,
+    type: /\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^}]+\}/,
+  },
+  c: {
+    com: /\/\/[^\n]*|\/\*[\s\S]*?\*\//,
+    str: /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/,
+    kw: /\b(?:auto|async|await|break|case|catch|class|const|continue|default|delete|do|else|enum|export|extends|false|finally|for|from|function|goto|if|import|in|let|namespace|new|null|nullptr|of|private|protected|public|return|sizeof|static|struct|switch|this|throw|true|try|typedef|typeof|undefined|using|var|virtual|void|while|yield)\b/,
+    type: /\b(?:bool|byte|char|double|float|int|int8_t|int16_t|int32_t|int64_t|long|short|size_t|string|uint8_t|uint16_t|uint32_t|uint64_t|unsigned|void|var|Promise|Array|Object|String|Number|Map|Set)\b/,
+  },
+  json: {
+    str: /"(?:\\.|[^"\\\n])*"/,
+    kw: /\b(?:true|false|null)\b/,
+  },
+  sql: {
+    com: /--[^\n]*|\/\*[\s\S]*?\*\//,
+    str: /'(?:''|[^'])*'|"(?:\\.|[^"\\])*"/,
+    kw: /\b(?:SELECT|FROM|WHERE|AND|OR|NOT|UNION|ALL|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|JOIN|LEFT|RIGHT|INNER|ON|GROUP|BY|ORDER|LIMIT|OFFSET|AS|HAVING|DISTINCT|NULL|IS|LIKE|IN|EXISTS)\b/i,
+  },
+  html: {
+    com: /<!--[\s\S]*?-->/,
+    str: /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/,
+    kw: /<\/?[A-Za-z][A-Za-z0-9-]*|\/?>/,
+    type: /\b[A-Za-z-]+(?==)/,
+  },
+};
+const HL_ALIAS = {
+  python: 'py', py: 'py', python3: 'py',
+  bash: 'sh', sh: 'sh', shell: 'sh', zsh: 'sh', console: 'sh',
+  c: 'c', cpp: 'c', 'c++': 'c', cc: 'c', h: 'c', cs: 'c', csharp: 'c', 'c#': 'c',
+  js: 'c', javascript: 'c', ts: 'c', typescript: 'c', java: 'c', go: 'c', rust: 'c', php: 'c',
+  json: 'json', sql: 'sql', html: 'html', xml: 'html', svg: 'html',
+};
+
+function highlightCode(code, lang) {
+  const key = HL_ALIAS[String(lang || '').trim().toLowerCase()];
+  if (!key) return esc(code);
+  const spec = HL_LANGS[key];
+  const parts = [];
+  const names = [];
+  if (spec.com) { parts.push(`(${spec.com.source})`); names.push('com'); }
+  if (spec.str) { parts.push(`(${spec.str.source})`); names.push('str'); }
+  if (spec.kw) { parts.push(`(${spec.kw.source})`); names.push('kw'); }
+  if (spec.type) { parts.push(`(${spec.type.source})`); names.push('type'); }
+  parts.push('(\\b0x[0-9a-fA-F]+\\b|\\b\\d+(?:\\.\\d+)?\\b)'); names.push('num');
+  if (key === 'py' || key === 'c') { parts.push('(\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\())'); names.push('fn'); }
+  const re = new RegExp(parts.join('|'), key === 'sql' ? 'gi' : 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    if (m.index > last) out += esc(code.slice(last, m.index));
+    let cls = '';
+    for (let k = 0; k < names.length; k++) {
+      if (m[k + 1] !== undefined) { cls = names[k]; break; }
+    }
+    out += cls ? `<span class="tok-${cls}">${esc(m[0])}</span>` : esc(m[0]);
+    last = re.lastIndex;
+  }
+  if (last < code.length) out += esc(code.slice(last));
+  return out;
+}
+
 function codeBlock(code, lang, ctx) {
   const cls = lang ? ` class="language-${esc(lang)}"` : '';
   if (ctx.feed) return `<pre><code${cls}>${esc(code)}</code></pre>`;
-  return `<figure class="code-block"><figcaption class="code-head"><span class="code-lang">${esc(lang || 'text')}</span><button class="code-copy" type="button" data-copy>${t('複製', 'Copy')}</button></figcaption><pre><code${cls}>${esc(code)}</code></pre></figure>`;
+  return `<figure class="code-block"><figcaption class="code-head"><span class="code-lang">${esc(lang || 'text')}</span><button class="code-copy" type="button" data-copy>${t('複製', 'Copy')}</button></figcaption><pre><code${cls}>${highlightCode(code, lang)}</code></pre></figure>`;
 }
 
 const CALLOUTS = {
@@ -518,9 +589,10 @@ const ICONS = {
   check: '<svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
-function page({ root, active, title, titleEn, description, canonical, body }) {
+function page({ root, active, title, titleEn, description, canonical, ogType = 'website', ogImage = '', body }) {
   const zhTitle = title ? `${title} · ${config.name}` : config.name;
   const enTitle = titleEn || title ? `${titleEn || title} · ${config.name}` : config.name;
+  const desc = description || config.description.zh;
   const nav = [
     ['home', 'index.html', '首頁', 'Home'],
     ['blog', 'blog/index.html', '文章', 'Blog'],
@@ -534,18 +606,26 @@ function page({ root, active, title, titleEn, description, canonical, body }) {
   const extra = config.links
     .map((l) => `<li><a href="${esc(l.href)}" rel="noopener">${tt(l.label)}</a></li>`)
     .join('');
+  const ogImg = ogImage
+    ? (/^https?:\/\//i.test(ogImage) ? ogImage : (SITE_URL ? `${SITE_URL}/${ogImage.replace(/^\/+/, '')}` : ''))
+    : '';
   return `<!doctype html>
 <html lang="zh-Hant-TW" data-lang="zh" data-title-zh="${esc(zhTitle)}" data-title-en="${esc(enTitle)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(zhTitle)}</title>
-<meta name="description" content="${esc(description || config.description.zh)}">
+<meta name="description" content="${esc(desc)}">
 <meta name="author" content="${esc(config.author)}">
 <meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="${esc(config.name)}">
+<meta property="og:type" content="${esc(ogType)}">
 <meta property="og:title" content="${esc(zhTitle)}">
-<meta property="og:description" content="${esc(description || config.description.zh)}">
-${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<link rel="alternate" type="application/rss+xml" title="${esc(config.name)}" href="${root}feed.xml">
+<meta property="og:description" content="${esc(desc)}">
+${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ''}${ogImg ? `<meta property="og:image" content="${esc(ogImg)}">\n` : ''}<meta name="twitter:card" content="${ogImg ? 'summary_large_image' : 'summary'}">
+<meta name="twitter:title" content="${esc(zhTitle)}">
+<meta name="twitter:description" content="${esc(desc)}">
+${ogImg ? `<meta name="twitter:image" content="${esc(ogImg)}">\n` : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ''}<link rel="alternate" type="application/rss+xml" title="${esc(config.name)}" href="${root}feed.xml">
 <link rel="icon" href="${root}assets/favicon.svg" type="image/svg+xml">
 <script>${HEAD_SCRIPT}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -596,9 +676,9 @@ ${body}
     <div>
       <p class="footer-h">${t('主題', 'Theme')}</p>
       <div class="theme-switch" role="radiogroup" aria-label="Theme">
-        <button type="button" role="radio" data-theme-set="system" aria-checked="true">${ICONS.system}<span>${t('系統', 'System')}</span></button>
-        <button type="button" role="radio" data-theme-set="light" aria-checked="false">${ICONS.light}<span>${t('淺色', 'Light')}</span></button>
-        <button type="button" role="radio" data-theme-set="dark" aria-checked="false">${ICONS.dark}<span>${t('深色', 'Dark')}</span></button>
+        <button type="button" role="radio" data-theme-set="system" aria-checked="true" aria-label="系統 / System">${ICONS.system}<span>${t('系統', 'System')}</span></button>
+        <button type="button" role="radio" data-theme-set="light" aria-checked="false" aria-label="淺色 / Light">${ICONS.light}<span>${t('淺色', 'Light')}</span></button>
+        <button type="button" role="radio" data-theme-set="dark" aria-checked="false" aria-label="深色 / Dark">${ICONS.dark}<span>${t('深色', 'Dark')}</span></button>
       </div>
     </div>
   </div>
@@ -817,10 +897,14 @@ function buildBlogIndex(posts) {
     num: 'B', en: 'Blog', zh: '文章',
     heading: hl({ lead: '文章。', rest: '解題、拆解與製作。' }, { lead: 'Writing.', rest: 'Solving, taking apart, building.' }),
     lede: t(`共 ${posts.length} 篇。依分類篩選，或到<a href="../archive.html">彙整</a>依年份與標籤查看。`,
-      `${posts.length} posts. Filter by category, or browse by year and tag in the <a href="../archive.html">archive</a>.`),
+      `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}. Filter by category, or browse by year and tag in the <a href="../archive.html">archive</a>.`),
   })}
 <section class="list-section" data-filter>
   <div class="wrap">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input class="search-input" type="search" data-search data-placeholder-zh="搜尋文章標題、摘要或標籤…" data-placeholder-en="Search title, summary, or tag…" placeholder="搜尋文章標題、摘要或標籤…" aria-label="搜尋文章 / Search posts">
+    </div>
     ${cats.length ? `<div class="filters" role="group" aria-label="${esc('分類 Category')}"><span class="filters-label">${t('分類', 'Category')}</span>${filterBar(cats, 'category', catLabel, counts)}</div>` : ''}
     <ol class="post-list">${posts.map((p) => postRow(p, root)).join('\n')}</ol>
     ${posts.length ? emptyState : `<p class="empty">${t('這裡還沒有文章。', 'Nothing here yet.')}</p>`}
@@ -836,12 +920,14 @@ function buildArchive(posts) {
   const root = '';
   const catCounts = countBy(posts, (p) => p.category);
   const tagCounts = countBy(posts, (p) => p.tags);
+  const catN = sortedKeys(catCounts).length;
+  const tagN = sortedKeys(tagCounts).length;
   const years = [...new Set(posts.map((p) => p.date.slice(0, 4)))];
   const body = `${pageHead({
     num: 'A', en: 'Archive', zh: '彙整',
     heading: hl({ lead: '彙整。', rest: '依時間排好。' }, { lead: 'Archive.', rest: 'In order.' }),
-    lede: t(`${posts.length} 篇文章 · ${sortedKeys(catCounts).length} 個分類 · ${sortedKeys(tagCounts).length} 個標籤。`,
-      `${posts.length} posts · ${sortedKeys(catCounts).length} categories · ${sortedKeys(tagCounts).length} tags.`),
+    lede: t(`${posts.length} 篇文章 · ${catN} 個分類 · ${tagN} 個標籤。`,
+      `${posts.length} ${posts.length === 1 ? 'post' : 'posts'} · ${catN} ${catN === 1 ? 'category' : 'categories'} · ${tagN} ${tagN === 1 ? 'tag' : 'tags'}.`),
   })}
 <section class="list-section" data-filter>
   <div class="wrap">
@@ -1049,10 +1135,14 @@ function buildPost(p, prev, next) {
   const root = '../';
   const ctx = { root, file: p.file, ids: new Set(), toc: [], lang: null, feed: false, breaks: p.breaks };
   const html = markdown(p.body, ctx);
+  const tocItems = ctx.toc
+    .map((h) => `<li class="toc-l${h.level}${h.lang ? ` i18n-${h.lang}` : ''}"><a href="#${h.id}">${h.html}</a></li>`)
+    .join('');
   const toc = ctx.toc.length >= 2
-    ? `<nav class="toc" aria-label="${esc('目錄 Contents')}"><p class="toc-h">${t('目錄', 'Contents')}</p><ol>${ctx.toc
-      .map((h) => `<li class="toc-l${h.level}${h.lang ? ` i18n-${h.lang}` : ''}"><a href="#${h.id}">${h.html}</a></li>`)
-      .join('')}</ol></nav>`
+    ? `<nav class="toc" aria-label="${esc('目錄 Contents')}"><p class="toc-h">${t('目錄', 'Contents')}</p><ol>${tocItems}</ol></nav>`
+    : '';
+  const tocMobile = ctx.toc.length >= 2
+    ? `<details class="toc-mobile"><summary>${t('目錄', 'Contents')}</summary><ol>${tocItems}</ol></details>`
     : '';
   let note = '';
   if (!p.bilingual) {
@@ -1076,6 +1166,7 @@ function buildPost(p, prev, next) {
   <div class="wrap post-grid${toc ? '' : ' no-toc'}">
     ${toc ? `<aside class="post-aside">${toc}</aside>` : ''}
     <div class="prose" lang="${p.bilingual ? '' : p.lang === 'zh' ? 'zh-Hant' : 'en'}">
+      ${tocMobile}
       ${note}
 ${html}
     </div>
@@ -1087,6 +1178,8 @@ ${html}
     root, active: 'blog', title: p.title, titleEn: p.titleEn,
     description: p.summary || p.summaryEn || config.description.zh,
     canonical: SITE_URL ? `${SITE_URL}/blog/${encodeURIComponent(p.slug)}.html` : '',
+    ogType: 'article',
+    ogImage: p.cover || config.defaultCover || '',
     body,
   });
 }
@@ -1193,6 +1286,24 @@ function redirectPage(to) {
 `;
 }
 
+function buildSitemap(posts) {
+  const base = SITE_URL || '';
+  const urls = [
+    { loc: `${base}/`, lastmod: posts[0]?.date || '' },
+    { loc: `${base}/blog/`, lastmod: posts[0]?.date || '' },
+    { loc: `${base}/archive.html`, lastmod: posts[0]?.date || '' },
+    ...posts.filter((p) => !p.draft).map((p) => ({
+      loc: `${base}/blog/${encodeURIComponent(p.slug)}.html`,
+      lastmod: p.date,
+    })),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(u.lastmod)}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`;
+}
+
 function main() {
   const t0 = Date.now();
   const { posts, drafts } = loadPosts();
@@ -1210,6 +1321,10 @@ function main() {
   const serifUrl = `https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&display=swap&text=${encodeURIComponent(glyphs)}`;
   const out = pages.map(([rel, html]) => write(rel, html.replace('@@SERIF_TC@@', esc(serifUrl))));
   out.push(write('feed.xml', buildFeed(posts)));
+  if (SITE_URL) {
+    out.push(write('sitemap.xml', buildSitemap(posts)));
+    out.push(write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`));
+  }
   out.push(...buildHosting(pages.map(([rel]) => rel).filter((rel) => rel !== '404.html')));
   for (const w of warnings) console.warn(`  ! ${w}`);
   console.log(`✓ ${out.length} 個檔案，${posts.length} 篇文章${drafts ? `（略過 ${drafts} 篇草稿，加 --drafts 可預覽）` : ''}，${Date.now() - t0} ms`);
