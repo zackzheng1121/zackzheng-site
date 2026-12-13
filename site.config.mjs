@@ -52,8 +52,8 @@ export default {
     '營隊': 'Camp',
   },
 
-  // 文章頂部的淡化背景圖。文章 frontmatter 有 cover 就用 cover，沒有就用這張。留空就不顯示。
-  defaultCover: '/assets/img/ais3-2026.jpg',
+  // 文章頂部的淡化背景圖。文章 frontmatter 有 cover 就用 cover，沒有則用這張；留空會自動依文章產生幾何圖案。
+  defaultCover: '',
 
   homePostCount: 4,
   feedPostCount: 20,

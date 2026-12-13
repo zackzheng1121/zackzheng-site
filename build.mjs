@@ -882,12 +882,166 @@ function commentsHtml(p, toc) {
   </div>`;
 }
 
-// 文章頂部的淡化背景圖：有 cover 用 cover，沒有就用 defaultCover
+// 依字串產生穩定的偽亂數（FNV-1a + Mulberry32），同一篇文章每次建置結果一致
+function seededRng(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  let a = h || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// 沒有封面圖時，依文章 slug 產生離線可用的幾何 SVG 背景（自動跟隨深淺色主題）
+function postHeroGeo(seedStr) {
+  const rand = seededRng(seedStr);
+  const f = (v) => Number(v.toFixed(1));
+  const range = (min, max) => min + rand() * (max - min);
+  const W = 1200;
+  const H = 500;
+  const variant = Math.floor(rand() * 5);
+  const shapes = [];
+
+  if (variant === 0) {
+    // 同心圓與軌道線
+    const cx1 = range(720, 1020);
+    const cy1 = range(90, 260);
+    const cx2 = range(160, 440);
+    const cy2 = range(280, 440);
+    shapes.push(`<circle cx="${f(cx1)}" cy="${f(cy1)}" r="${f(range(54, 96))}" fill="var(--accent)" fill-opacity=".16" stroke="none"/>`);
+    for (let i = 1; i <= 7; i++) {
+      const r = i * 48 + range(-6, 6);
+      const dash = i % 3 === 0 ? ' stroke-dasharray="5 8"' : '';
+      shapes.push(`<circle cx="${f(cx1)}" cy="${f(cy1)}" r="${f(r)}" stroke="currentColor" stroke-opacity="${f(0.32 - i * 0.025)}" stroke-width="1.6"${dash}/>`);
+    }
+    for (let i = 1; i <= 4; i++) {
+      shapes.push(`<circle cx="${f(cx2)}" cy="${f(cy2)}" r="${f(i * 62)}" stroke="currentColor" stroke-opacity="${f(0.24 - i * 0.025)}" stroke-width="1.5"/>`);
+    }
+    shapes.push(`<line x1="0" y1="${f(cy1)}" x2="${W}" y2="${f(cy1)}" stroke="currentColor" stroke-opacity=".18" stroke-width="1.4"/>`);
+    shapes.push(`<line x1="${f(cx1)}" y1="0" x2="${f(cx1)}" y2="${H}" stroke="currentColor" stroke-opacity=".18" stroke-width="1.4"/>`);
+    for (let i = 0; i < 6; i++) {
+      const ang = range(0, Math.PI * 2);
+      const dist = (i + 1) * 48;
+      const px = cx1 + Math.cos(ang) * dist;
+      const py = cy1 + Math.sin(ang) * dist;
+      const accent = i % 2 === 0;
+      shapes.push(`<circle cx="${f(px)}" cy="${f(py)}" r="${accent ? 4.5 : 3}" fill="${accent ? 'var(--accent)' : 'currentColor'}" fill-opacity="${accent ? '.65' : '.42'}" stroke="none"/>`);
+    }
+  } else if (variant === 1) {
+    // 等距菱形格網與局部色塊
+    const dx = 92;
+    const dy = 54;
+    const cols = Math.ceil(W / dx) + 2;
+    const rows = Math.ceil(H / dy) + 2;
+    for (let r = -1; r < rows; r++) {
+      for (let c = -1; c < cols; c++) {
+        const cx = c * dx + (r % 2 ? dx / 2 : 0);
+        const cy = r * dy;
+        const pts = `${f(cx)},${f(cy - dy)} ${f(cx + dx / 2)},${f(cy)} ${f(cx)},${f(cy + dy)} ${f(cx - dx / 2)},${f(cy)}`;
+        const pick = rand();
+        if (pick < 0.14) {
+          shapes.push(`<polygon points="${pts}" fill="var(--accent)" fill-opacity="${f(range(0.09, 0.20))}" stroke="var(--accent)" stroke-opacity=".42" stroke-width="1.6"/>`);
+        } else if (pick < 0.28) {
+          shapes.push(`<polygon points="${pts}" fill="currentColor" fill-opacity="${f(range(0.05, 0.10))}" stroke="currentColor" stroke-opacity=".24" stroke-width="1.5"/>`);
+        } else {
+          shapes.push(`<polygon points="${pts}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.4"/>`);
+        }
+      }
+    }
+  } else if (variant === 2) {
+    // 瑞士／包浩斯幾何構圖
+    const gx = 80;
+    for (let x = gx; x < W; x += gx) {
+      shapes.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="currentColor" stroke-opacity=".12" stroke-width="1.2"/>`);
+    }
+    for (let y = gx; y < H; y += gx) {
+      shapes.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="currentColor" stroke-opacity=".12" stroke-width="1.2"/>`);
+    }
+    const bx = range(680, 960);
+    const by = range(110, 260);
+    const br = range(110, 170);
+    shapes.push(`<circle cx="${f(bx)}" cy="${f(by)}" r="${f(br)}" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-opacity=".46" stroke-width="2"/>`);
+    shapes.push(`<circle cx="${f(bx - br * 0.7)}" cy="${f(by + br * 0.45)}" r="${f(br * 0.72)}" fill="none" stroke="currentColor" stroke-opacity=".30" stroke-width="1.8"/>`);
+    const rx = range(140, 420);
+    const ry = range(60, 200);
+    const rw = range(120, 220);
+    const rot = f(range(-22, 22));
+    shapes.push(`<rect x="${f(rx)}" y="${f(ry)}" width="${f(rw)}" height="${f(rw)}" transform="rotate(${rot} ${f(rx + rw / 2)} ${f(ry + rw / 2)})" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".26" stroke-width="1.7"/>`);
+    const tx = range(500, 760);
+    const ty = range(60, 150);
+    const ts = range(90, 150);
+    shapes.push(`<polygon points="${f(tx)},${f(ty)} ${f(tx + ts)},${f(ty + ts * 0.85)} ${f(tx - ts * 0.4)},${f(ty + ts * 1.1)}" fill="none" stroke="var(--accent)" stroke-opacity=".44" stroke-width="1.8"/>`);
+    shapes.push(`<line x1="${f(range(0, 260))}" y1="${H}" x2="${f(range(760, W))}" y2="0" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>`);
+  } else if (variant === 3) {
+    // 流動等高線波紋
+    const lines = 11;
+    const phase = range(0, Math.PI * 2);
+    const freq = range(0.8, 1.35);
+    const amp = range(38, 72);
+    const accentIdx = Math.floor(range(2, lines - 2));
+    for (let i = 0; i < lines; i++) {
+      const baseY = 36 + i * 42;
+      const p = phase + i * 0.28;
+      const y0 = baseY + Math.sin(p) * amp;
+      const y1 = baseY + Math.sin(p + freq * 1.2) * amp;
+      const y2 = baseY + Math.sin(p + freq * 2.4) * amp;
+      const y3 = baseY + Math.sin(p + freq * 3.6) * amp;
+      const d = `M -40 ${f(y0)} C 320 ${f(y1)}, 680 ${f(y2)}, ${W + 40} ${f(y3)}`;
+      const isAccent = i === accentIdx || i === accentIdx + 1;
+      shapes.push(`<path d="${d}" fill="none" stroke="${isAccent ? 'var(--accent)' : 'currentColor'}" stroke-opacity="${isAccent ? '.52' : f(0.18 + (i % 3) * 0.05)}" stroke-width="${isAccent ? '2.2' : '1.6'}"/>`);
+    }
+    for (let i = 0; i < 5; i++) {
+      const px = range(160, 1080);
+      const py = range(60, 360);
+      shapes.push(`<circle cx="${f(px)}" cy="${f(py)}" r="${f(range(3, 5))}" fill="var(--accent)" fill-opacity=".55" stroke="none"/>`);
+    }
+  } else {
+    // 六角蜂巢格紋
+    const r = 46;
+    const w = r * 1.5;
+    const h = Math.sqrt(3) * r;
+    const cols = Math.ceil(W / w) + 2;
+    const rows = Math.ceil(H / h) + 2;
+    const hexPts = (cx, cy, rad) => {
+      const pts = [];
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI / 3) * k;
+        pts.push(`${f(cx + Math.cos(a) * rad)},${f(cy + Math.sin(a) * rad)}`);
+      }
+      return pts.join(' ');
+    };
+    for (let c = -1; c < cols; c++) {
+      for (let row = -1; row < rows; row++) {
+        const cx = c * w;
+        const cy = row * h + (c % 2 ? h / 2 : 0);
+        const pick = rand();
+        if (pick < 0.11) {
+          shapes.push(`<polygon points="${hexPts(cx, cy, r - 2)}" fill="var(--accent)" fill-opacity="${f(range(0.10, 0.19))}" stroke="var(--accent)" stroke-opacity=".44" stroke-width="1.6"/>`);
+        } else if (pick < 0.22) {
+          shapes.push(`<polygon points="${hexPts(cx, cy, r - 2)}" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".24" stroke-width="1.5"/>`);
+          shapes.push(`<polygon points="${hexPts(cx, cy, r * 0.56)}" fill="none" stroke="currentColor" stroke-opacity=".20" stroke-width="1.4"/>`);
+        } else {
+          shapes.push(`<polygon points="${hexPts(cx, cy, r - 2)}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.4"/>`);
+        }
+      }
+    }
+  }
+
+  return `<div class="post-hero post-hero-geo" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${shapes.join('')}</svg></div>`;
+}
+
+// 文章頂部的淡化背景圖：有 cover 用 cover，沒有則用 defaultCover，皆無則產生幾何圖案
 function postHero(p, ctx) {
   const src = p.cover || config.defaultCover || '';
-  if (!src) return '';
+  if (!src) return postHeroGeo(p.slug);
   const r = resolveSrc(src, ctx);
-  if (!r.ok) { warnings.push(`${p.file}：找不到封面 ${src}`); return ''; }
+  if (!r.ok) { warnings.push(`${p.file}：找不到封面 ${src}`); return postHeroGeo(p.slug); }
   return `<div class="post-hero" aria-hidden="true"><img src="${esc(r.href)}" alt="" decoding="async" fetchpriority="high" onerror="this.parentNode.remove()"></div>`;
 }
 

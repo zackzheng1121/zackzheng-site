@@ -419,9 +419,10 @@ html:not([data-theme-pref]) .icon-btn .i-system { display: block; }
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
 }
 .post-hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; opacity: var(--hero-opacity); filter: saturate(.75) blur(1.5px); transform: scale(1.03); }
-:root { --hero-opacity: .2; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hero-opacity: .16; } }
-:root[data-theme="dark"] { --hero-opacity: .16; }
+.post-hero-geo svg { display: block; width: 100%; height: 100%; color: var(--fg); opacity: var(--hero-geo-opacity); }
+:root { --hero-opacity: .2; --hero-geo-opacity: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hero-opacity: .16; --hero-geo-opacity: 1; } }
+:root[data-theme="dark"] { --hero-opacity: .16; --hero-geo-opacity: 1; }
 .back {
   display: inline-flex; gap: 6px; margin-bottom: clamp(32px, 5vw, 56px);
   font-size: var(--step--1); color: var(--fg-3); text-decoration: none;
