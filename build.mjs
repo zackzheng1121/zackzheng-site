@@ -4,6 +4,7 @@
 //       node build.mjs --drafts   （包含 draft，方便本機預覽）
 // 沒有任何外部相依。
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,9 @@ const POSTS_DIR = path.join(ROOT, 'content', 'posts');
 const BLOG_DIR = path.join(ROOT, 'blog');
 const SHOW_DRAFTS = process.argv.includes('--drafts');
 const SITE_URL = String(config.url || '').replace(/\/+$/, '');
+const SITE_ORIGIN = (() => { try { return SITE_URL ? new URL(SITE_URL).origin : ''; } catch { return ''; } })();
+const sha256Csp = (s) => `'sha256-${crypto.createHash('sha256').update(s, 'utf8').digest('base64')}'`;
+const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const warnings = [];
 
 class BuildError extends Error {}
@@ -170,13 +174,18 @@ function joinLines(lines, ctx = {}) {
   return out;
 }
 
+const EMBED_HOSTS = new Set(['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com']);
 function resolveSrc(src, ctx) {
-  if (/^(https?:)?\/\//i.test(src) || /^data:image\//i.test(src)) return { href: src, ok: true };
-  if (src.startsWith('/')) {
-    const ok = fs.existsSync(path.join(ROOT, decodeURI(src.split(/[?#]/)[0])));
+  if (/^https?:\/\//i.test(src) || /^data:image\/(?:png|jpe?g|gif|webp|avif);/i.test(src)) return { href: src, ok: true };
+  let decoded;
+  try { decoded = decodeURI(src.split(/[?#]/)[0]); } catch { return { href: src, ok: false }; }
+  if (src.startsWith('/') && !src.startsWith('//')) {
+    const resolved = path.resolve(ROOT, decoded.slice(1));
+    const ok = (resolved === ROOT || resolved.startsWith(ROOT + path.sep)) && fs.existsSync(resolved);
     return { href: ctx.root + src.slice(1), ok };
   }
-  const ok = fs.existsSync(path.join(BLOG_DIR, decodeURI(src.split(/[?#]/)[0])));
+  const resolved = path.resolve(BLOG_DIR, decoded);
+  const ok = (resolved === ROOT || resolved.startsWith(ROOT + path.sep)) && fs.existsSync(resolved);
   return { href: ctx.feed ? `${ctx.root}blog/${src}` : src, ok };
 }
 function imageHtml(alt, src, title, ctx) {
@@ -185,14 +194,21 @@ function imageHtml(alt, src, title, ctx) {
     warnings.push(`${ctx.file}：找不到圖片 ${unesc(src)}，已用佔位取代`);
     return `<span class="img-missing" role="img" aria-label="${alt}"><span>${t('圖片暫缺', 'Image unavailable')}</span>${alt ? `<small>${alt}</small>` : ''}</span>`;
   }
-  return `<img src="${esc(r.href)}" alt="${alt}"${title ? ` title="${title}"` : ''} loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">`;
+  return `<img src="${esc(r.href)}" alt="${alt}"${title ? ` title="${title}"` : ''} loading="lazy" decoding="async">`;
 }
 function linkHref(href, ctx) {
-  href = unesc(href).replace(/^<|>$/g, '');
-  if (/^\s*(javascript|vbscript|data):/i.test(href)) return { href: '#', ext: false };
-  if (href.startsWith('/') && !href.startsWith('//')) return { href: ctx.root + href.slice(1), ext: false };
-  const ext = /^https?:\/\//i.test(href) && !(SITE_URL && href.startsWith(SITE_URL));
-  return { href, ext };
+  href = unesc(href).replace(/[\u0000-\u001f\u007f]/g, '').trim().replace(/^<|>$/g, '');
+  if (!href || href.startsWith('//')) return { href: '#', ext: false };
+  if (href.startsWith('/')) return { href: ctx.root + href.slice(1), ext: false };
+  if (/^mailto:/i.test(href)) return { href, ext: false };
+  if (/^https?:\/\//i.test(href)) {
+    try {
+      const u = new URL(href);
+      return { href, ext: !SITE_ORIGIN || u.origin !== SITE_ORIGIN };
+    } catch { return { href: '#', ext: false }; }
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)) return { href: '#', ext: false };
+  return { href, ext: false };
 }
 
 // 文章裡允許的少量原始 HTML：<img>、<iframe>（嵌入影片）與幾個行內標籤。其餘一律跳脫。
@@ -212,9 +228,11 @@ function rawHtml(h, ctx) {
   }
   if (name === 'iframe') {
     const a = attrs(h);
-    if (!/^https:\/\//i.test(a.src || '')) return '';
+    let u;
+    try { u = new URL(a.src || ''); } catch { return ''; }
+    if (u.protocol !== 'https:' || !EMBED_HOSTS.has(u.hostname)) return '';
     if (ctx.feed) return `<p><a href="${esc(a.src)}">${esc(a.title || a.src)}</a></p>`;
-    return `<span class="embed"><iframe src="${esc(a.src)}" title="${esc(a.title || 'Embedded content')}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></span>`;
+    return `<span class="embed"><iframe src="${esc(a.src)}" title="${esc(a.title || 'Embedded content')}" loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></span>`;
   }
   return h.startsWith('</') ? `</${name}>` : `<${name}>`;
 }
@@ -589,7 +607,7 @@ const ICONS = {
   check: '<svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 };
 
-function page({ root, active, title, titleEn, description, canonical, ogType = 'website', ogImage = '', body }) {
+function page({ root, active, title, titleEn, description, canonical, ogType = 'website', ogImage = '', body, extraScriptHashes = [] }) {
   const zhTitle = title ? `${title} · ${config.name}` : config.name;
   const enTitle = titleEn || title ? `${titleEn || title} · ${config.name}` : config.name;
   const desc = description || config.description.zh;
@@ -609,11 +627,26 @@ function page({ root, active, title, titleEn, description, canonical, ogType = '
   const ogImg = ogImage
     ? (/^https?:\/\//i.test(ogImage) ? ogImage : (SITE_URL ? `${SITE_URL}/${ogImage.replace(/^\/+/, '')}` : ''))
     : '';
+  const scriptSrc = [`'self'`, 'https://giscus.app', sha256Csp(HEAD_SCRIPT), ...extraScriptHashes].join(' ');
+  const csp = [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' https: data:",
+    "frame-src https://giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+    "connect-src 'self' https://giscus.app",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
   return `<!doctype html>
 <html lang="zh-Hant-TW" data-lang="zh" data-title-zh="${esc(zhTitle)}" data-title-en="${esc(enTitle)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${esc(csp)}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(zhTitle)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="author" content="${esc(config.author)}">
@@ -1128,7 +1161,7 @@ function postHero(p, ctx) {
   if (!src) return postHeroGeo(p.slug);
   const r = resolveSrc(src, ctx);
   if (!r.ok) { warnings.push(`${p.file}：找不到封面 ${src}`); return postHeroGeo(p.slug); }
-  return `<div class="post-hero" aria-hidden="true"><img src="${esc(r.href)}" alt="" decoding="async" fetchpriority="high" onerror="this.parentNode.remove()"></div>`;
+  return `<div class="post-hero" aria-hidden="true"><img src="${esc(r.href)}" alt="" decoding="async" fetchpriority="high"></div>`;
 }
 
 function buildPost(p, prev, next) {
@@ -1229,14 +1262,17 @@ function write(rel, content) {
 }
 
 // GitHub Pages 用的附加檔：CNAME（自訂網域）、404.html、舊路徑的轉址頁
+const RESERVED_DIRS = new Set(['.', '..', 'assets', 'blog', 'content', '.git']);
 function buildHosting(rels) {
   const out = [];
   const host = SITE_URL ? new URL(SITE_URL).hostname : '';
   if (host && !host.endsWith('github.io') && new URL(SITE_URL).pathname === '/') out.push(write('CNAME', `${host}\n`));
 
   const moved = String(config.movedFrom || '').replace(/^\/*|\/*$/g, '');
-  const oldBlog = String(config.oldBlog || '').replace(/\/+$/, '');
   if (moved) {
+    if (RESERVED_DIRS.has(moved) || /[\\/]|\.\./.test(moved)) {
+      throw new BuildError(`site.config.mjs：movedFrom 設定不安全（${config.movedFrom}）`);
+    }
     fs.rmSync(path.join(ROOT, moved), { recursive: true, force: true });
     for (const rel of rels) {
       const to = `/${rel.replace(/(^|\/)index\.html$/, '$1')}`;
@@ -1254,19 +1290,23 @@ function buildHosting(rels) {
 function build404() {
   const moved = String(config.movedFrom || '').replace(/^\/*|\/*$/g, '');
   const oldBlog = String(config.oldBlog || '').replace(/\/+$/, '');
-  const rules = JSON.stringify({ moved: moved ? `/${moved}/` : '', oldBlog, oldPaths: ['posts/', 'about', 'archive/', 'page/', 'rss.xml', 'tags/', 'categories/'] });
+  const rules = safeJson({ moved: moved ? `/${moved}/` : '', oldBlog, oldPaths: ['posts/', 'about', 'archive/', 'page/', 'rss.xml', 'tags/', 'categories/'] });
+  const script404 = `(function(){var r=${rules},p=location.pathname,s=location.search+location.hash;
+if(r.moved&&p.indexOf(r.moved)===0){var rest=p.slice(r.moved.length).replace(/^[\\/\\\\]+/,''),dest=new URL('/'+rest+s,location.origin);if(dest.origin===location.origin){location.replace(dest.href);return}}
+if(r.oldBlog){var q;try{q=decodeURIComponent(p).slice(1)}catch(e){q=p.slice(1)}for(var i=0;i<r.oldPaths.length;i++){if(q.indexOf(r.oldPaths[i])===0){location.replace(r.oldBlog+p+s);return}}}})();`;
   const body = `<section class="page-head">
   <div class="wrap">
     <p class="annot"><span class="annot-num">404</span> / Not found <span class="annot-sub-inline">找不到</span></p>
     <h1 class="display display-sm">${hl({ lead: '找不到這頁。', rest: '可能搬家了。' }, { lead: 'Page not found.', rest: 'It may have moved.' })}</h1>
     <p class="lede"><a href="/index.html">${t('回首頁', 'Back home')}</a> · <a href="/blog/index.html">${t('所有文章', 'All posts')}</a></p>
-    <img src="https://http.cat/404" alt="HTTP 404 Not Found" loading="lazy" decoding="async" style="display:block;width:100%;max-width:500px;height:auto;margin:2rem auto 0;border-radius:12px">
+    <img src="https://http.cat/404" alt="HTTP 404 Not Found" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="display:block;width:100%;max-width:500px;height:auto;margin:2rem auto 0;border-radius:12px">
   </div>
 </section>
-<script>(function(){var r=${rules},p=location.pathname,s=location.search+location.hash;
-if(r.moved&&p.indexOf(r.moved)===0){location.replace('/'+p.slice(r.moved.length)+s);return}
-if(r.oldBlog){var q=decodeURIComponent(p).slice(1);for(var i=0;i<r.oldPaths.length;i++){if(q.indexOf(r.oldPaths[i])===0){location.replace(r.oldBlog+p+s);return}}}})();</script>`;
-  return page({ root: '/', active: '', title: '找不到頁面', titleEn: 'Page not found', description: '', canonical: '', body });
+<script>${script404}</script>`;
+  return page({
+    root: '/', active: '', title: '找不到頁面', titleEn: 'Page not found', description: '', canonical: '',
+    body, extraScriptHashes: [sha256Csp(script404)],
+  });
 }
 
 function redirectPage(to) {
@@ -1275,11 +1315,12 @@ function redirectPage(to) {
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>已搬家 · Moved</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${esc(abs)}">
 <meta http-equiv="refresh" content="0; url=${esc(to)}">
-<script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script>
+<script>location.replace(${safeJson(to)}+location.search+location.hash)</script>
 </head>
 <body><p>這頁搬到 <a href="${esc(to)}">${esc(abs)}</a>。 This page moved to <a href="${esc(to)}">${esc(abs)}</a>.</p></body>
 </html>

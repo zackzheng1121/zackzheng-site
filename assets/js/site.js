@@ -282,6 +282,13 @@
     });
   });
 
+  /* ---------- broken image fallback (replaces inline onerror for strict CSP) ---------- */
+  document.querySelectorAll('.post-hero img').forEach((img) => {
+    const drop = () => img.closest('.post-hero')?.remove();
+    if (img.complete && img.naturalWidth === 0) drop();
+    else img.addEventListener('error', drop, { once: true });
+  });
+
   /* ---------- image lightbox ---------- */
   const proseImgs = [...document.querySelectorAll('.prose img')];
   if (proseImgs.length) {
@@ -297,6 +304,9 @@
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
     document.body.appendChild(lb);
     proseImgs.forEach((img) => {
+      const markBroken = () => img.classList.add('is-broken');
+      if (img.complete && img.naturalWidth === 0) markBroken();
+      else img.addEventListener('error', markBroken, { once: true });
       img.addEventListener('click', () => {
         if (img.classList.contains('is-broken')) return;
         lbImg.src = img.currentSrc || img.src;
