@@ -171,7 +171,37 @@ zackzheng-site/
   頁尾也有三選一。存在 `localStorage.theme`，選「系統」時會清掉。
 - 雙語字串輸出成 `<span class="i18n-zh">` 與 `<span class="i18n-en">`，由 `<html data-lang>` 透過 CSS 顯示其中一個。
 
+## Blog Studio（文章上傳與管理工具）
+
+內建零依賴雙模式部落格管理工具（`studio.mjs` + `tools/studio/`），支援 Markdown 編輯與即時預覽、拖放/貼上圖片上傳到 `assets/img/`、匯入 `.md` / HackMD 筆記、中英雙語 `.en.md` 對照編輯、AI 自動翻譯與產摘要，以及一鍵建置發布。
+
+### 1. 本機模式（推薦，最安全）
+
+```bash
+cp .env.example .env    # 可選：填入 AI_API_KEY（.env 已加入 .gitignore，不會外洩）
+node studio.mjs         # 啟動於 http://127.0.0.1:4322
+```
+
+- 僅監聽 `127.0.0.1`，具備 Host 檢查與一次性 Session Token 防護。
+- AI API Key 保留在本機 `.env` 由後端代理呼叫，不會傳送給瀏覽器；支援 Google Gemini 與 OpenAI 相容介面（OpenAI / OpenRouter / DeepSeek / Ollama）。
+- 支援 `node build.mjs --drafts` 實機預覽，確認無誤後可一鍵正式建置並 `git commit & push`。
+
+### 2. 遠端 GitHub API 模式（出門備用）
+
+為避免在公開主站（同源）下輸入 Token 產生同源 XSS 風險，遠端模式請使用匯出的獨立單檔，不要直接從主站網址開啟：
+
+```bash
+node studio.mjs --export   # 產生 blog-studio-portable.html（已加入 .gitignore）
+```
+
+把 `blog-studio-portable.html` 存到自己的手機、雲端硬碟或獨立私有位置開啟，填入僅授權此 repo（`Contents: Read and write`）的 **Fine-Grained PAT** 即可發文與上傳圖片。憑證預設僅存在記憶體，也可選擇以主密碼經 Web Crypto AES-GCM-256 加密暫存。
+
+### 3. GitHub Actions 自動建置
+
+`.github/workflows/build.yml` 會在 `content/**`、`assets/**`、`site.config.mjs` 或 `build.mjs` 推送到 `main` 時自動執行 `node build.mjs` 並提交更新後的靜態頁。
+
 ## 部署
 
 整個資料夾就是網站，直接丟到 GitHub Pages、Cloudflare Pages 或任何靜態主機即可。
-不需要上傳 `content/`、`build.mjs`，但留著也無妨。
+不需要上傳 `content/`、`build.mjs`、`studio.mjs`、`tools/`，但留著也無妨。
+

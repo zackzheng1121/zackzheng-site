@@ -1,0 +1,13 @@
+# Local secrets & studio settings
+.env
+.env.local
+.env.*.local
+
+# Exported portable single-file studio (keep outside public repo)
+blog-studio-portable.html
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

@@ -1364,7 +1364,7 @@ function main() {
   out.push(write('feed.xml', buildFeed(posts)));
   if (SITE_URL) {
     out.push(write('sitemap.xml', buildSitemap(posts)));
-    out.push(write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`));
+    out.push(write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /tools/\nSitemap: ${SITE_URL}/sitemap.xml\n`));
   }
   out.push(...buildHosting(pages.map(([rel]) => rel).filter((rel) => rel !== '404.html')));
   for (const w of warnings) console.warn(`  ! ${w}`);
