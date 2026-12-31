@@ -5,8 +5,63 @@
     <link>https://zack.siiway.org/</link>
     <description>Zack Zheng 的個人網站與部落格。網路安全、CTF、小工具與遊戲。 Personal site and blog of Zack Zheng. Security, CTFs, small tools and games.</description>
     <language>zh-TW</language>
-    <lastBuildDate>Thu, 08 Oct 2026 16:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 16:00:00 GMT</lastBuildDate>
     <atom:link href="https://zack.siiway.org/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Recap 2026:這一年我做了什麼，學到了什麼？ / Recap 2026: What I Did and Learned This Year</title>
+      <link>https://zack.siiway.org/blog/2026-12-30-recap-2026-what-i-did-and-learned.html</link>
+      <guid isPermaLink="true">https://zack.siiway.org/blog/2026-12-30-recap-2026-what-i-did-and-learned.html</guid>
+      <pubDate>Tue, 29 Dec 2026 16:00:00 GMT</pubDate>
+      <category>筆記</category>
+      <category>資安</category>
+      <category>營隊</category>
+      <category>筆記</category>
+      <description>2026 年回顧：參加 SITCON、COSCUP、HITCON、DevFest 等研討會，考取多項證照，參加多場 CTF 與資安比賽並獲得佳績，參加 AIS3 營隊，整體收穫豐富，突破舒適圈，感謝師友。</description>
+      <content:encoded><![CDATA[<div class="i18n-zh lang-block" lang="zh-Hant">
+<h2 id="前言">前言</h2>
+<p>今年對我來說是個不錯的一年：參加了不少資安比賽、跑了幾場 Conference、考了幾張證照，學業上也小有收穫（上課稍微認真一點，就拿到班排前幾名）。雖然碰到幾件不太開心的小插曲，但整體回顧起來，感覺其實還好。接著就來慢慢回顧吧。</p>
+<h2 id="conference">Conference</h2>
+<p>今年參加了 SITCON、COSCUP、HITCON 和 DevFest，雖然有些議程聽不太懂，但還是努力聽完，同時也認識了一些朋友、<del>也拿了一堆免費的禮品</del>。有時候覺得參加這類活動真的不錯，能學到一些自己不知道的新知，也能認識朋友或和朋友聊天，真的蠻開心的。
+<img src="https://zack.siiway.org/assets/img/1000039763.jpg" alt="1000039763" loading="lazy" decoding="async"></p>
+<h2 id="證照認證">證照&amp;認證</h2>
+<p>加起來應該考了五張證照吧：三張丙級技術士（工業電子、網路架設、電腦硬體裝修）、一張 iPAS 資安工程師初級和 ITS Cybersecurity。雖然有考中級，但兩科都是 65 分😭。對我來說，這些證照的意義大概就是證明我學過什麼吧。
+<img src="https://zack.siiway.org/assets/img/1000048904.jpg" alt="1000048904" loading="lazy" decoding="async"></p>
+<h2 id="比賽">比賽</h2>
+<p>今年參賽不少，CTF 從年初的 THJCC 到 HITCON CTF，也去比了一些其他的資安或程式比賽（分區賽＆Codewars），結果不小心在某個資安學科能力競賽獲得了第一名，也是因為這場比賽才能拿到 ITS Cybersecurity。</p>
+<h2 id="ais3-2026">AIS3 2026</h2>
+<p>今年也參加了 AIS3，雖然沒得到好結果，但盡力了，可以看<a href="https://zack.siiway.org/blog/2026-07-19-ais3-2026.html">之前的文章</a>了解更多。</p>
+<h2 id="心得">心得</h2>
+<p>怎麼說……感覺今年很忙。</p>
+<p>今年過得不錯，第一次嘗試那麼多事情，參加了研討會，認識了很多朋友，比了那麼多賽……我覺得沒什麼好後悔的，今年做了很多事情，突破了舒適圈，這點很棒了。</p>
+<p>我一開始以為來到這個學校是我的末路，但我錯了。在這裡我遇到了一個帶資安的老師，和他參加了很多比賽和活動，也發現其實到這裡也沒有那麼差。尤其是這一年，我真的學到了很多很多，我考了很多的證照，學了機電整合與 PLC 的技術，我也學習了怎麼和特殊生相處……什麼什麼的。</p>
+<p>我有時候也會懷疑自己的選擇，但又能改變什麼呢？總不會改變一切吧，一切都是最好的安排，現在也要去比機械手臂了，希望自己能好好努力。</p>
+<p>我很感謝這年內我接觸的朋友，真的很高興認識你們，也謝謝老師們這年的指導，請老師們明年多多指教了。</p>
+<p>希望大家 2027 一切順利，金榜題名，一切都好起來！</p>
+<p>So....What is Next in 2027?</p>
+</div>
+<div class="i18n-en lang-block" lang="en">
+<h2 id="preface">Preface</h2>
+<p>This year has been a pretty good one for me: I participated in quite a few security competitions, attended several conferences, earned a handful of certifications, and even had some academic achievements (paid a bit more attention in class and landed in the top few rankings). Although I ran into a few unhappy incidents, looking back overall, things actually feel alright. Let me walk through it all.</p>
+<h2 id="conferences">Conferences</h2>
+<p>This year I attended SITCON, COSCUP, HITCON, and DevFest. Some sessions went over my head, but I stuck through them anyway — and made some friends along the way, <del>scored a pile of free swag</del>. Sometimes I really think attending these events is worthwhile: you pick up knowledge you didn't know you were missing, meet people, catch up with friends — genuinely a good time.
+<img src="https://zack.siiway.org/assets/img/1000039763.jpg" alt="1000039763" loading="lazy" decoding="async"></p>
+<h2 id="certifications">Certifications</h2>
+<p>All told, I probably earned five certifications: three Class C Technician licenses (Industrial Electronics, Network Installation, Computer Hardware Repair), an iPAS Junior Security Engineer, and ITS Cybersecurity. I did attempt the intermediate level, but scored 65 on both subjects 😭. To me, these certs mainly serve as proof of what I've learned.
+<img src="https://zack.siiway.org/assets/img/1000048904.jpg" alt="1000048904" loading="lazy" decoding="async"></p>
+<h2 id="competitions">Competitions</h2>
+<p>I competed a fair amount this year — CTFs from THJCC at the start of the year through HITCON CTF, plus some other security and programming contests (regionals &amp; Codewars). Unexpectedly took first place in a certain Security Academic Skills Competition, which is also what qualified me for the ITS Cybersecurity cert.</p>
+<h2 id="ais3-2026-2">AIS3 2026</h2>
+<p>I also participated in AIS3 this year. Didn't get the results I hoped for, but gave it my all. You can read <a href="https://zack.siiway.org/blog/2026-07-19-ais3-2026.html">the previous post</a> for more details.</p>
+<h2 id="reflections">Reflections</h2>
+<p>How to put it... this year felt busy.</p>
+<p>It was a good year. First time trying this many things — attended conferences, met lots of friends, competed in so many events... I don't really have regrets. I did a lot, pushed past my comfort zone, and that alone is pretty great.</p>
+<p>I used to think ending up at this school was a dead end. I was wrong. Here I met a teacher who taught security, competed and attended events with him, and realized this place isn't so bad after all. Especially this year — I genuinely learned a ton. Earned a bunch of certs, picked up mechatronics and PLC skills, learned how to work with special-needs students... all sorts of things.</p>
+<p>I sometimes doubt my choices, but what can you change? You can't rewrite everything. Everything is the best arrangement. Now I'm off to compete in a robotic arm event — hope I can give it a solid effort.</p>
+<p>I'm really grateful for the friends I've met this year — truly glad to know you all. And thank you to the teachers for your guidance this year; looking forward to your continued mentorship next year.</p>
+<p>Wishing everyone a smooth 2027, top scores, and everything turning out great!</p>
+<p>So....What is Next in 2027?</p>
+</div>]]></content:encoded>
+    </item>
     <item>
       <title>一天一CTF 2026/10~11 / One CTF a Day: Oct–Nov 2026</title>
       <link>https://zack.siiway.org/blog/2026-10-09-1day1ctf-2026-10-11.html</link>
